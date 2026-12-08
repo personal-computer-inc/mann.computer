@@ -1,0 +1,383 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Plaud Tasks A</title>
+<meta name="description" content="Three single-pane approaches to Plaud Tasks: see your tasks, check the context, move the work forward. Fictional data.">
+<style>
+:root{color-scheme:dark;--bg:#0e0e0e;--surface:#1a1a1a;--raised:#232323;--hover:#1f1f1f;--line:#2b2b2b;--line2:#3d3d3d;--text:#f2f2f1;--muted:#9d9d9b;--dim:#6c6c6a;--accent:#b6a0ec;--accentLine:#4b425d;--accentBg:#1f1b28;--green:#a6c8b5;--amber:#d4b888;font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:14px}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text)}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0;padding:0}
+button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+svg{width:16px;height:16px;flex-shrink:0;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.muted{color:var(--muted)}.dim{color:var(--dim)}.over{color:var(--amber)}.ok{color:var(--green)}
+/* chrome */
+.shell{display:flex;min-height:100vh}
+.sidebar{width:224px;background:#191919;border-right:1px solid var(--line);padding:22px 12px 16px;display:flex;flex-direction:column;position:fixed;inset:0 auto 0 0;z-index:5}
+.brand{display:flex;align-items:center;gap:10px;padding:4px 8px 24px;font-weight:600;font-size:15px}
+.avatar{width:26px;height:26px;display:grid;place-items:center;border-radius:7px;background:#418980;color:#fff;font-size:13px}
+.recbtn{display:flex;align-items:center;justify-content:center;gap:8px;background:#f2f2f1;color:#111;border-radius:7px;height:40px;margin-bottom:22px;font-weight:500}
+.nav{display:flex;flex-direction:column;gap:2px}
+.nav button{display:flex;align-items:center;gap:11px;padding:10px;border-radius:7px;text-align:left;width:100%;font-size:14px}
+.nav button:hover{background:#262626}.nav button.on{background:#2e2e2e}
+.nav .n{margin-left:auto;font-size:12px;color:var(--muted)}
+.newtag{font-size:10px;letter-spacing:.06em;color:var(--accent);border:1px solid var(--accentLine);border-radius:4px;padding:1px 4px}
+.side-foot{margin-top:auto;font-size:12px;color:var(--muted);padding:0 8px;display:flex;flex-direction:column;gap:8px}
+.side-foot .takes{display:flex;gap:4px 10px;flex-wrap:wrap}.side-foot .takes a{white-space:nowrap}.side-foot a{color:var(--dim);text-decoration:none}.side-foot a:hover{color:var(--text)}.side-foot a.on{color:var(--text)}
+.side-foot button{color:var(--dim);text-align:left;font-size:12px}
+.main{margin-left:224px;flex:1;min-width:0}
+.topbar{height:60px;display:flex;align-items:center;padding:0 28px;border-bottom:1px solid var(--line)}
+.topbar h1{font-size:16px;font-weight:600}
+@media (max-width:760px){.sidebar{display:none}.main{margin-left:0}}
+/* top */
+.top{position:sticky;top:0;z-index:10;background:rgba(14,14,14,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.topin{max-width:860px;margin:0 auto;padding:14px 20px;display:flex;align-items:center;gap:14px}
+.logo{width:24px;height:24px;border-radius:6px;background:#418980;color:#fff;display:grid;place-items:center;font-size:12px;font-weight:600}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;padding:2px;margin-left:auto}
+.seg button{padding:5px 12px;border-radius:6px;color:var(--muted);font-size:13px}
+.seg button.on{background:#2e2e2e;color:var(--text)}
+.wrap{max-width:900px;margin:0 auto;padding:22px 28px 120px}
+.why{font-size:13px;color:var(--muted);line-height:1.5;border-left:2px solid var(--accentLine);padding:2px 0 2px 12px;margin:0 0 26px}
+.why b{color:var(--text);font-weight:500}
+h1{font-size:22px;font-weight:600;margin:0}
+.bar{display:flex;align-items:center;gap:8px;margin:14px 0 6px;flex-wrap:wrap}
+.chipbtn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:7px;padding:5px 10px;font-size:13px;color:var(--muted)}
+.chipbtn:hover{border-color:var(--line2);color:var(--text)}
+.chipbtn.on{color:var(--text);border-color:var(--line2);background:var(--raised)}
+.sp{flex:1}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:1px solid var(--line2);border-radius:8px;padding:8px 13px;font-size:13px;white-space:nowrap}
+.btn:hover{background:var(--raised)}
+.btn.primary{background:#f2f2f1;color:#111;border-color:#f2f2f1;font-weight:500}
+.btn.primary:hover{background:#dcdcdc}
+.btn.plaud{border-color:var(--accentLine);color:var(--accent)}
+.btn.plaud:hover{background:var(--accentBg)}
+.btn.ghost{border-color:transparent;color:var(--muted)}
+.btn.ghost:hover{color:var(--text)}
+.btn.lg{padding:12px 18px;font-size:14px}
+.face{width:20px;height:20px;border-radius:50%;display:inline-grid;place-items:center;font-size:10px;font-weight:600;background:#3a3a3a;flex-shrink:0}
+.face.me{background:#418980;color:#fff}
+.proj{font-size:12px;color:var(--muted);display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.proj i{width:7px;height:7px;border-radius:2px;display:inline-block}
+.chk{width:18px;height:18px;border-radius:50%;border:1.5px solid var(--line2);display:grid;place-items:center;flex-shrink:0}
+.chk svg{width:11px;height:11px;opacity:0}
+.chk:hover{border-color:var(--green)}.chk:hover svg{opacity:.8;color:var(--green)}
+.chk.theirs{border-style:dashed}
+.plaudstate{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--accent);white-space:nowrap}
+.spin{width:12px;height:12px;border:2px solid var(--accentLine);border-top-color:var(--accent);border-radius:50%;animation:s 1s linear infinite;flex-shrink:0}
+@keyframes s{to{transform:rotate(360deg)}}
+/* menu */
+.menuwrap{position:relative}
+.menu{position:absolute;right:0;top:30px;z-index:30;background:#242424;border:1px solid var(--line2);border-radius:10px;padding:5px;min-width:190px;box-shadow:0 12px 30px rgba(0,0,0,.5)}
+.menu button{display:flex;justify-content:space-between;align-items:center;width:100%;padding:7px 10px;border-radius:6px;font-size:13px;text-align:left}
+.menu button:hover{background:#303030}
+.menu .h{font-size:11px;color:var(--dim);padding:6px 10px 4px}
+.menu button.mi{justify-content:flex-start;gap:10px}.menu button.mi svg{color:var(--muted)}.menu button.mi .kb{margin-left:auto}.menu button.mi.danger,.menu button.mi.danger svg{color:var(--amber)}
+.fcard .meta .menuwrap{margin-left:auto}.fcard .meta .menu{top:32px}
+.menu hr{border:0;border-top:1px solid var(--line);margin:4px 0}
+.icon{width:28px;height:28px;border-radius:6px;display:grid;place-items:center;color:var(--muted)}
+.icon:hover{background:var(--raised);color:var(--text)}
+.edit{background:var(--bg);border:1px solid var(--line2);border-radius:6px;padding:4px 8px;width:100%}
+/* context */
+.ctx{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.ctx .src{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted)}
+.ctx .line{font-size:13px;color:var(--dim);margin:6px 0;line-height:1.45}
+.ctx blockquote{margin:8px 0;font-size:15px;line-height:1.45;border-left:2px solid var(--accent);padding-left:12px}
+.ctx .spk{font-size:12px;color:var(--muted);margin-top:4px}
+.play{width:26px;height:26px;border-radius:50%;background:#f2f2f1;color:#111;display:grid;place-items:center}
+.play svg{width:10px;height:10px;fill:#111;stroke:#111}
+.ptrack{flex:1;height:3px;background:var(--raised);border-radius:3px;overflow:hidden;max-width:180px}
+.pfill{height:100%;background:var(--accent);width:0}
+.draft{background:var(--accentBg);border:1px solid var(--accentLine);border-radius:10px;padding:14px 16px}
+.draft .hd{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--accent);margin-bottom:8px}
+.draft textarea{width:100%;min-height:150px;background:var(--bg);border:1px solid var(--line2);border-radius:8px;padding:10px 12px;line-height:1.5;resize:vertical}
+.draft .ft{display:flex;gap:8px;margin-top:10px;align-items:center;flex-wrap:wrap}
+.draft .ft .note{margin-left:auto;font-size:12px;color:var(--dim)}
+/* A list */
+.group{margin-top:18px}
+.gh{font-size:12px;color:var(--muted);padding:6px 8px;display:flex;gap:8px;align-items:center}
+.gh .n{color:var(--dim)}
+.row{display:flex;align-items:center;gap:12px;padding:9px 8px;border-radius:8px;border-top:1px solid transparent}
+.row:hover{background:var(--hover)}
+.row.open{background:var(--hover)}
+.row .t{flex:1;min-width:0;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .props{display:flex;align-items:center;gap:12px}
+.row .due{font-size:12px;color:var(--muted);width:78px;text-align:right}
+.row .hov{display:flex;gap:2px;opacity:0;transition:opacity .1s}
+.row:hover .hov,.row.open .hov,.row .hov.keep{opacity:1}
+.expand{padding:4px 8px 16px 38px;display:flex;flex-direction:column;gap:10px}
+.expand .acts{display:flex;gap:8px;flex-wrap:wrap}
+.done-row .t{color:var(--dim);text-decoration:line-through}
+/* B focus */
+.fprog{display:flex;align-items:center;gap:12px;font-size:13px;color:var(--muted);margin-bottom:18px}
+.ftrack{flex:1;height:4px;background:var(--raised);border-radius:3px;overflow:hidden}
+.ffill{height:100%;background:var(--accent);transition:width .3s}
+.fcard{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:26px 28px}
+.fcard .meta{display:flex;gap:12px;align-items:center;font-size:13px;color:var(--muted)}
+.fcard h2{font-size:26px;font-weight:600;line-height:1.25;margin:10px 0 20px}
+.fcard .ctx{background:var(--bg)}
+.fcard .acts{display:flex;gap:10px;margin-top:22px}
+.fcard .acts .btn{flex:1}
+.fcard .sec{display:flex;gap:18px;justify-content:center;margin-top:14px;font-size:13px}
+.fcard .sec button{color:var(--muted)}.fcard .sec button:hover{color:var(--text)}
+.kb{font-size:11px;color:var(--dim);border:1px solid var(--line2);border-radius:4px;padding:0 4px;margin-left:6px}
+.btn.primary .kb{color:#555;border-color:#bbb}
+.tray{margin-top:26px}
+.tray .gh{padding-left:0}
+.trow{display:flex;align-items:center;gap:12px;padding:11px 14px;border:1px solid var(--line);border-radius:10px;margin-bottom:8px}
+.trow .t{flex:1}
+.fdone{text-align:center;padding:40px 0}
+.fdone h2{font-size:24px;margin:0 0 8px}
+/* C page */
+.page h1{font-size:30px;margin-bottom:4px}
+.page h3{font-size:16px;font-weight:600;margin:28px 0 6px;display:flex;align-items:center;gap:8px}
+.block{display:flex;align-items:flex-start;gap:10px;padding:5px 6px;border-radius:6px;position:relative;line-height:1.55;font-size:15px}
+.block:hover{background:var(--hover)}
+.block .chk{margin-top:3px}
+.block .body{flex:1}
+.cite{display:inline-flex;align-items:center;gap:4px;font-size:12px;color:var(--muted);border:1px solid var(--line);border-radius:5px;padding:0 6px;margin-left:6px;vertical-align:1px}
+.cite:hover,.cite.on{color:var(--text);border-color:var(--line2);background:var(--raised)}
+.mention{color:var(--muted)}
+.dueinl{font-size:13px;margin-left:6px}
+.block .hov{display:flex;gap:2px;opacity:0}
+.block:hover .hov,.block .hov.keep{opacity:1}
+.nest{margin:4px 0 10px 34px;display:flex;flex-direction:column;gap:8px}
+.plaudline{font-size:13px;color:var(--accent);display:flex;align-items:center;gap:8px;padding:4px 0}
+.plaudline button{text-decoration:underline;text-underline-offset:3px}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(16px);opacity:0;background:#f2f2f1;color:#111;border-radius:10px;padding:10px 14px;font-size:13px;display:flex;gap:14px;align-items:center;transition:.2s;pointer-events:none;z-index:50;max-width:92vw}
+#toast.show{opacity:1;transform:translateX(-50%);pointer-events:auto}
+#toast button{font-weight:600;text-decoration:underline}
+@media (max-width:640px){.row .props .proj{display:none}.fcard{padding:20px}.fcard .acts{flex-direction:column}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="shell"><aside class="sidebar"><div class="brand"><div class="avatar">C</div>Personal workspace</div>
+<button class="recbtn" data-cmd="toast" data-msg="Recording is outside this prototype"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2m-7 9v3"/></svg>Start recording</button>
+<nav class="nav" aria-label="Main">
+<button data-cmd="toast" data-msg="Home is outside this prototype"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v11h-6v-7H9v7H3z"/></svg>Home</button>
+<button class="on" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="m8 12 3 3 5-6"/></svg>Tasks <span class="newtag">NEW</span><span class="n" id="navcount"></span></button>
+<button data-cmd="toast" data-msg="Library is outside this prototype"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7V4h7l2 3h9v13H3z"/></svg>Library</button>
+<button data-cmd="toast" data-msg="Ask Plaud is outside this prototype"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.2 6.8L21 12l-6.8 2.2L12 21l-2.2-6.8L3 12l6.8-2.2z"/></svg>Ask Plaud</button>
+</nav>
+<div class="side-foot"><span>Concept A · List · fictional data</span>
+<span class="takes"><a href="plaud-tasks-A-list.html" class="on">A · List</a><a href="plaud-tasks-B-focus.html" class="">B · Focus</a><a href="plaud-tasks-C-page.html" class="">C · Page</a><a href="plaud-tasks-D-projects.html" class="">D · Projects</a></span>
+<button data-cmd="reset">Reset prototype</button></div></aside>
+<div class="main"><div class="topbar"><h1>Tasks</h1></div><main class="wrap" id="app"></main></div></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<script>
+const TODAY='2026-12-07';
+const I={check:'<path d="m5 12 4 4L19 6"/>',spark:'<path d="m12 3 2.2 6.8L21 12l-6.8 2.2L12 21l-2.2-6.8L3 12l6.8-2.2z"/>',more:'<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>',quote:'<path d="M3 12h2m3-5v10m4-13v16m4-11v6m4-3h1"/>',play:'<path d="M7 4v16l13-8z"/>',pause:'<path d="M7 4h4v16H7zM14 4h4v16h-4z"/>',chev:'<path d="m9 6 6 6-6 6"/>',down:'<path d="m6 9 6 6 6-6"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',pencil:'<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13 7 4 4"/>',cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 2v5m10-5v5M3 10h18"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>',ban:'<circle cx="12" cy="12" r="9"/><path d="m6 6 12 12"/>'};
+const ic=n=>`<svg viewBox="0 0 24 24" aria-hidden="true">${I[n]}</svg>`;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const people={me:'You',ana:'Ana Ruiz',ben:'Ben Cho',sam:'Sam Ortiz',dana:'Dana Kim',priya:'Priya Shah'};
+const ini=p=>p==='me'?'C':people[p].split(' ').map(x=>x[0]).join('');
+const first=p=>p==='me'?'You':people[p].split(' ')[0];
+const face=p=>`<span class="face ${p==='me'?'me':''}" title="${esc(people[p])}">${ini(p)}</span>`;
+const projects={allhands:{n:'All-hands',c:'#8fa8c8'},acme:{n:'Acme deal',c:'#c8a68f'},bright:{n:'Brightline pilot',c:'#a6c8b5'},onboard:{n:'Onboarding',c:'#b6a0ec'}};
+const projTag=k=>`<span class="proj"><i style="background:${projects[k].c}"></i>${projects[k].n}</span>`;
+const seed=[
+ {id:'t2',title:'Send Priya the Northwind case study',proj:'bright',due:'2026-12-04',owner:'me',
+  rec:'Brightline call',when:'Wed, Dec 2',stamp:'09:12',speaker:'You',before:'Priya: Do you have a customer story like ours?',quote:'I’ll send over the Northwind case study by Friday.',after:'Priya: That would help me make the case internally.',
+  ask:'Draft an email to Priya with the Northwind case study attached',kind:'email',out:'Hi Priya,\n\nSorry this is a few days late. Here’s the Northwind case study I mentioned on our call. The section on rollout timing is probably the most relevant for your team.\n\nChristian'},
+ {id:'t6',title:'Send Ben the Q4 churn numbers',proj:'allhands',due:'2026-12-07',owner:'me',
+  rec:'Team standup',when:'Fri, Dec 4',stamp:'11:05',speaker:'You',before:'Ben: I need churn for the core section.',quote:'I’ll send you the Q4 churn numbers tonight.',after:'',
+  ask:'Pull the Q4 churn figures from the Q4 product review and message Ben',kind:'message',out:'Ben, Q4 churn numbers for the core section:\n\n• Logo churn: 2.1% (down from 2.6% in Q3)\n• Net revenue retention: 112%\n\nFrom the Q4 product review on Dec 3 (18:40). Shout if you need the monthly breakdown.'},
+ {id:'t1',title:'Send Dana the revised pricing sheet',proj:'acme',due:'2026-12-08',owner:'me',
+  rec:'Acme sync',when:'Tue, Dec 1',stamp:'18:42',speaker:'You',before:'Dana: Can we see revised pricing before our board meets?',quote:'I’ll get you the updated pricing before your board meeting.',after:'Dana: Perfect, that’s what I need.',
+  ask:'Draft an email to Dana with the revised pricing sheet attached',kind:'email',out:'Hi Dana,\n\nHere’s the revised pricing sheet ahead of your board meeting. It reflects the smaller initial scope we discussed.\n\nHappy to walk through it before then.\n\nChristian'},
+ {id:'t3',title:'Build the product demo section',proj:'allhands',due:'2026-12-10',owner:'me',
+  rec:'All-hands planning',when:'Today',stamp:'08:15',speaker:'You',before:'Ana: I’ll open and close. Ben, can you take the Q4 numbers?',quote:'Then I’ll take the product demo, right after Ben’s numbers.',after:'Ben: Works. Let’s do a dry run Thursday.',
+  ask:'Outline a 6-minute demo that follows Ben’s Q4 numbers and hands off to Ana',kind:'doc',out:'Product demo · about 6 minutes\n\n1. Set up (30 sec): the customer problem Q4 was about, picking up from Ben’s numbers\n2. Live demo (4 min): new onboarding flow, then follow-up actions after a call\n3. What’s next (1 min): two things shipping in Q1\n4. Hand to Ana for the close'},
+ {id:'t5',title:'Review the onboarding spec',proj:'onboard',due:'2026-12-11',owner:'me',
+  rec:'Hallway with Sam',when:'Today',stamp:'02:05',speaker:'You',before:'Sam: Can you look at the onboarding spec? I want to lock it this week.',quote:'Yeah, I’ll go through the onboarding spec before Friday.',after:'Sam: Great, thanks.',
+  ask:'Read the spec and list the open questions Sam raised in recent conversations',kind:'doc',out:'Open questions for the onboarding spec\n\n1. Is the workspace invite step required or skippable? (Sam, hallway today)\n2. Where does the empty state send people? (Onboarding kickoff, Nov 20)\n3. No success metric yet for step 3.'},
+ {id:'t4',title:'Introduce Dana to our security lead',proj:'acme',due:'',owner:'me',
+  rec:'Acme sync',when:'Tue, Dec 1',stamp:'24:10',speaker:'You',before:'Dana: Our team still has questions about EU data residency.',quote:'I’ll connect you with our security lead on the EU residency question.',after:'Dana: That would really help.',
+  ask:'Draft an intro email between Dana and Morgan, our security lead',kind:'email',out:'Hi Dana, hi Morgan,\n\nDana, meet Morgan, who leads security here. Morgan, Dana’s team at Acme has questions about EU data residency.\n\nI’ll let you two find a time.\n\nChristian'},
+ {id:'t7',title:'Write the intro and conclusion',proj:'allhands',due:'2026-12-10',owner:'ana',
+  rec:'All-hands planning',when:'Today',stamp:'07:52',speaker:'Ana',before:'You: How do we split this up?',quote:'I’ll open and close, so I’ll write the intro and the conclusion.',after:'Ben: Then I’ve got the middle.',
+  ask:'Draft a check-in to Ana before Thursday’s dry run',kind:'message',out:'Hi Ana, how are the intro and close coming? Happy to swap drafts before Thursday’s dry run.'},
+ {id:'t8',title:'Confirm EU data residency requirements',proj:'acme',due:'',owner:'dana',
+  rec:'Acme sync',when:'Tue, Dec 1',stamp:'25:30',speaker:'Dana',before:'You: Where does your data residency requirement stand?',quote:'I’ll find out where our requirement stands and let you know.',after:'You: Thanks, that decides which plan works.',
+  ask:'Draft a check-in to Dana about the residency question',kind:'email',out:'Hi Dana,\n\nChecking in on the EU data residency question from last week. Once we know where your requirement stands, I can confirm which plan fits.\n\nChristian'}
+];
+const KEY='plaud-tasks-list';
+function fresh(){return{tasks:structuredClone(seed).map(t=>({...t,st:'open'})),view:'list',who:'mine',group:'due',open:null,menu:null,editing:null,fi:0,cite:null}}
+let S;try{S=JSON.parse(localStorage.getItem(KEY))||fresh();S.tasks.forEach(t=>{if(t.st==='working')t.st='ready'})}catch{S=fresh()}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
+let undo=null,toastT,clipT,clipPos=0,clipId=null;
+const snap=()=>{undo=JSON.stringify(S)};
+
+const days=d=>Math.round((Date.parse(d+'T12:00:00Z')-Date.parse(TODAY+'T12:00:00Z'))/864e5);
+const fmt=(d,o)=>new Intl.DateTimeFormat('en-US',{...o,timeZone:'UTC'}).format(new Date(d+'T12:00:00Z'));
+function due(d){if(!d)return{l:'No date',c:'dim'};const n=days(d);if(n<0)return{l:`${-n}d overdue`,c:'over'};if(n===0)return{l:'Today',c:''};if(n===1)return{l:'Tomorrow',c:''};if(n<7)return{l:fmt(d,{weekday:'short'}),c:''};return{l:fmt(d,{month:'short',day:'numeric'}),c:''}}
+const live=t=>t.st!=='done'&&t.st!=='dismissed';
+const visible=()=>S.tasks.filter(t=>S.who==='all'||t.owner==='me');
+const sortKey=t=>(t.due?days(t.due):99);
+const approveLabel=t=>t.kind==='email'?'Send with Gmail':t.kind==='message'?'Send in Slack':'Save to Google Docs';
+const kindNoun=t=>t.kind==='email'?'an email':t.kind==='message'?'a message':'a doc';
+const by=(a,f)=>a.sort((x,y)=>f(x)-f(y));
+
+/* shared pieces */
+function context(t){
+ const playing=clipId===t.id;
+ return `<div class="ctx"><div class="src">${ic('quote')}<span><span style="color:var(--text)">${esc(t.rec)}</span> · ${esc(t.when)} · ${t.stamp}</span></div>
+ ${t.before?`<div class="line">${esc(t.before)}</div>`:''}
+ <blockquote>“${esc(t.quote)}”<div class="spk">${esc(t.speaker)}</div></blockquote>
+ ${t.after?`<div class="line">${esc(t.after)}</div>`:''}
+ <div style="display:flex;align-items:center;gap:10px;margin-top:10px"><button class="play" data-cmd="play" data-id="${t.id}" aria-label="Play clip">${ic(playing&&clipT?'pause':'play')}</button><div class="ptrack"><div class="pfill" id="pf-${t.id}" style="width:${playing?clipPos:0}%"></div></div><span class="dim" style="font-size:12px">0:20</span><span class="sp"></span><button class="btn ghost" data-cmd="toast" data-msg="Opens the full recording at ${t.stamp}">Open recording</button></div></div>`;
+}
+function plaudBlock(t){
+ if(t.st==='working') return `<div class="draft"><div class="hd"><span class="spin"></span>Plaud is working: ${esc(t.ask.charAt(0).toLowerCase()+t.ask.slice(1))}</div></div>`;
+ if(t.st==='ready') return `<div class="draft"><div class="hd">${ic('spark')}Plaud drafted ${kindNoun(t)} · from ${esc(t.rec)}</div><textarea id="out-${t.id}" aria-label="Draft">${esc(t.out)}</textarea>
+  <div class="ft"><button class="btn primary" data-cmd="approve" data-id="${t.id}">${approveLabel(t)}</button><button class="btn ghost" data-cmd="discard" data-id="${t.id}">Discard</button><span class="note">Sending completes the task.</span></div></div>`;
+ return '';
+}
+function plaudState(t){return t.st==='working'?`<span class="plaudstate"><span class="spin"></span>Working</span>`:t.st==='ready'?`<button class="plaudstate" data-cmd="expand" data-id="${t.id}">${ic('spark')}Draft ready</button>`:''}
+const mi=(t,cmd,icn,l,v='',cls='',k='')=>`<button class="mi ${cls}" role="menuitem" data-cmd="${cmd}" data-id="${t.id}"${v!==''?` data-v="${v}"`:''}>${icn?ic(icn):''}<span>${l}</span>${k?`<span class="kb">${k}</span>`:''}</button>`;
+function menu(t){
+ if(S.menu?.id!==t.id) return '';
+ const m=S.menu.sub;
+ if(m==='date') return `<div class="menu"><div class="h">Due date</div>${[['2026-12-07','Today'],['2026-12-08','Tomorrow'],['2026-12-11','Friday'],['2026-12-14','Next Monday'],['','No date']].map(([d,l])=>mi(t,'setdate','cal',l,d)).join('')}</div>`;
+ if(m==='who') return `<div class="menu"><div class="h">Assign to</div>${Object.keys(people).map(p=>`<button class="mi" data-cmd="setwho" data-id="${t.id}" data-v="${p}">${face(p)}<span>${esc(people[p])}</span>${t.owner===p?`<span style="margin-left:auto">${ic('check')}</span>`:''}</button>`).join('')}</div>`;
+ return `<div class="menu" role="menu">${S.view==='focus'?mi(t,'skip','clock','Later','','','S'):mi(t,'ctx','quote','Show context')}${mi(t,'edit','pencil','Edit title')}${mi(t,'sub','cal','Change due date','date')}${mi(t,'sub','user','Reassign','who')}<hr>${mi(t,'dismiss','ban','Not a task','','danger')}</div>`;
+}
+const moreBtn=t=>`<span class="menuwrap"><button class="icon" data-cmd="menu" data-id="${t.id}" aria-label="More">${ic('more')}</button>${menu(t)}</span>`;
+const delBtn=(t,cls='icon')=>t.st==='open'?`<button class="${cls}" data-cmd="delegate" data-id="${t.id}" title="Delegate to Plaud: ${esc(t.ask)}" aria-label="Delegate to Plaud">${ic('spark')}${cls==='icon'?'':' Delegate to Plaud'}</button>`:'';
+const titleEl=t=>S.editing===t.id?`<input class="edit" id="edit-${t.id}" value="${esc(t.title)}" aria-label="Title">`:esc(t.title);
+function filters(){
+ const n=k=>S.tasks.filter(t=>live(t)&&(k==='all'||t.owner==='me')).length;
+ return `<div class="bar"><button class="chipbtn ${S.who==='mine'?'on':''}" data-cmd="who" data-v="mine">Mine ${n('mine')}</button><button class="chipbtn ${S.who==='all'?'on':''}" data-cmd="who" data-v="all">Everyone ${n('all')}</button>
+ ${S.view!=='focus'?`<span class="sp"></span><span class="dim" style="font-size:12px">Group</span>${[['due','Due'],['proj','Project'],['none','None']].map(([k,l])=>`<button class="chipbtn ${S.group===k?'on':''}" data-cmd="group" data-v="${k}">${l}</button>`).join('')}`:''}</div>`;
+}
+function groups(arr){
+ if(S.group==='none')return[['',arr]];
+ const g={};
+ arr.forEach(t=>{let k,l;if(S.group==='proj'){k=Object.keys(projects).indexOf(t.proj);l=projects[t.proj].n}else{const n=t.due?days(t.due):null;[k,l]=n===null?[4,'No date']:n<0?[0,'Overdue']:n<=1?[1,'Today and tomorrow']:n<7?[2,'This week']:[3,'Later']}(g[k]??={l,a:[]}).a.push(t)});
+ return Object.keys(g).sort().map(k=>[g[k].l,g[k].a]);
+}
+
+/* A · List */
+function listView(){
+ const arr=by(visible().filter(live),sortKey);
+ const done=S.tasks.filter(t=>t.st==='done').length;
+ return `${filters()}
+ ${groups(arr).map(([l,a])=>`<div class="group">${l?`<div class="gh">${esc(l)} <span class="n">${a.length}</span></div>`:''}${a.map(listRow).join('')}</div>`).join('')||'<p class="muted">Nothing open.</p>'}
+ ${done?`<div class="group"><div class="gh">Completed <span class="n">${done}</span></div>${S.tasks.filter(t=>t.st==='done').map(t=>`<div class="row done-row"><span class="chk" style="border-color:var(--green)">${ic('check').replace('<svg','<svg style="opacity:1;color:var(--green)"')}</span><span class="t">${esc(t.title)}</span><button class="btn ghost" data-cmd="reopen" data-id="${t.id}">Reopen</button></div>`).join('')}</div>`:''}`;
+}
+function listRow(t){
+ const d=due(t.due),open=S.open===t.id;
+ return `<div class="row ${open?'open':''}" data-row="${t.id}">
+  <button class="chk ${t.owner==='me'?'':'theirs'}" data-cmd="complete" data-id="${t.id}" aria-label="Complete">${ic('check')}</button>
+  <span class="t" data-cmd="expand" data-id="${t.id}">${titleEl(t)}</span>
+  ${plaudState(t)}
+  <span class="hov ${S.menu?.id===t.id?'keep':''}">${delBtn(t)}<button class="icon" data-cmd="expand" data-id="${t.id}" aria-label="Context" title="Where this came from">${ic('quote')}</button>${moreBtn(t)}</span>
+  <span class="props">${projTag(t.proj)}${face(t.owner)}<span class="due ${d.c}">${d.l}</span></span>
+ </div>
+ ${open?`<div class="expand">${context(t)}${plaudBlock(t)}${t.st==='open'?`<div class="acts"><button class="btn primary" data-cmd="complete" data-id="${t.id}">${ic('check')}Complete</button>${delBtn(t,'btn plaud')}<span class="dim" style="font-size:12px;align-self:center;margin-left:6px">${esc(t.ask)}</span></div>`:''}</div>`:''}`;
+}
+
+/* B · Focus */
+function focusQueue(){return by(visible().filter(t=>t.st==='open'&&!t.skipped),sortKey).concat(by(visible().filter(t=>t.st==='open'&&t.skipped),sortKey))}
+function focusView(){
+ const q=focusQueue();const all=visible();
+ const handled=all.filter(t=>t.st!=='open').length;
+ const tray=all.filter(t=>t.st==='working'||t.st==='ready');
+ const t=q[0];
+ let card;
+ if(t){const d=due(t.due);
+  card=`<div class="fcard"><div class="meta">${projTag(t.proj)}<span class="${d.c}">${t.due?d.l+(days(t.due)>=0&&days(t.due)<7?' · '+fmt(t.due,{month:'short',day:'numeric'}):''):'No date'}</span>${t.owner!=='me'?`<span style="display:inline-flex;gap:6px;align-items:center">${face(t.owner)}${esc(first(t.owner))}’s task</span>`:''}<span class="menuwrap"><button class="icon" data-cmd="menu" data-id="${t.id}" aria-label="More actions">${ic('more')}</button>${menu(t)}</span></div>
+  <h2>${S.editing===t.id?`<input class="edit" id="edit-${t.id}" value="${esc(t.title)}" style="font-size:22px">`:esc(t.title)}</h2>
+  ${context(t)}
+  <div class="acts"><button class="btn primary lg" data-cmd="complete" data-id="${t.id}">${ic('check')}${t.owner==='me'?'Done':'It’s done'}<span class="kb">E</span></button><button class="btn plaud lg" data-cmd="delegate" data-id="${t.id}">${ic('spark')}Delegate to Plaud<span class="kb">D</span></button></div>
+  <div class="dim" style="font-size:12px;text-align:center;margin-top:10px">Plaud will ${esc(t.ask.charAt(0).toLowerCase()+t.ask.slice(1))}</div>
+  </div>`;
+ } else card=`<div class="fdone"><h2>${tray.length?'Your part is done':'All clear'}</h2><p class="muted">${tray.length?`Plaud has ${tray.length} draft${tray.length>1?'s':''} for you below.`:'Every task from your conversations is complete or with Plaud.'}</p></div>`;
+ return `${filters()}
+ <div class="fprog"><span>${handled} of ${all.length}</span><div class="ftrack"><div class="ffill" style="width:${all.length?Math.round(handled/all.length*100):0}%"></div></div><span>${q.length} left</span></div>
+ ${card}
+ ${tray.length?`<div class="tray"><div class="gh">With Plaud <span class="n">${tray.length}</span></div>${tray.map(x=>`<div class="trow"><span class="t">${esc(x.title)}</span>${plaudState(x)}</div>${S.open===x.id&&x.st==='ready'?`<div style="margin:-2px 0 10px">${plaudBlock(x)}</div>`:''}`).join('')}</div>`:''}`;
+}
+
+function focusMenu(t){
+ const it=(cmd,icn,l,k='',v='',cls='')=>`<button class="mi ${cls}" role="menuitem" data-cmd="${cmd}" data-id="${t.id}"${v?` data-v="${v}"`:''}>${ic(icn)}<span>${l}</span>${k?`<span class="kb">${k}</span>`:''}</button>`;
+ return `<div class="menu" role="menu">${it('skip','clock','Later','S')}${it('edit','pencil','Edit title')}${it('sub','cal','Change due date','','date')}${it('sub','user','Reassign','','who')}<hr>${it('dismiss','ban','Not a task','','','danger')}</div>`;
+}
+/* C · Page */
+function pageView(){
+ const arr=by(visible().filter(t=>t.st!=='dismissed'),t=>(t.st==='done'?1000:0)+sortKey(t));
+ const G=S.group==='none'?[['',arr]]:groups(arr);
+ return `<div class="page"><h1>Follow-ups</h1><div class="muted">Plaud keeps this page current from your recordings · updated 4:20 PM</div>
+ ${filters()}
+ ${G.map(([l,a])=>`${l?`<h3>${esc(l)}</h3>`:''}${a.map(pageBlock).join('')}`).join('')}</div>`;
+}
+function pageBlock(t){
+ const d=due(t.due),done=t.st==='done';
+ return `<div class="block">
+  <button class="chk ${t.owner==='me'?'':'theirs'}" data-cmd="${done?'reopen':'complete'}" data-id="${t.id}" aria-label="Complete" ${done?'style="border-color:var(--green)"':''}>${done?ic('check').replace('<svg','<svg style="opacity:1;color:var(--green)"'):ic('check')}</button>
+  <div class="body" style="${done?'color:var(--dim);text-decoration:line-through':''}">${t.owner!=='me'?`<span class="mention">@${esc(first(t.owner))}</span> `:''}${titleEl(t)}${t.due?`<span class="dueinl ${d.c}">${days(t.due)<0?d.l:'· '+d.l}</span>`:''}${S.group!=='proj'?` <span style="margin-left:6px">${projTag(t.proj)}</span>`:''}<button class="cite ${S.cite===t.id?'on':''}" data-cmd="cite" data-id="${t.id}">${ic('quote')}${esc(t.rec)} ${t.stamp}</button></div>
+  ${done?'':`<span class="hov ${S.menu?.id===t.id?'keep':''}">${delBtn(t)}${moreBtn(t)}</span>`}
+ </div>
+ ${(S.cite===t.id||t.st!=='open')&&!done?`<div class="nest">${S.cite===t.id?context(t):''}${t.st==='working'?`<div class="plaudline"><span class="spin"></span>Plaud is working on ${kindNoun(t)}…</div>`:''}${t.st==='ready'?(S.open===t.id?plaudBlock(t):`<div class="plaudline">${ic('spark')}Plaud drafted ${kindNoun(t)}. <button data-cmd="expand" data-id="${t.id}">Review</button></div>`):''}</div>`:''}`;
+}
+
+/* render + events */
+function render(){
+  document.getElementById('app').innerHTML=S.view==='list'?listView():S.view==='focus'?focusView():pageView();
+ const nc=document.getElementById('navcount');if(nc)nc.textContent=S.tasks.filter(t=>live(t)&&t.owner==='me').length;
+ if(S.editing){const e=document.getElementById('edit-'+S.editing);if(e){e.focus();e.select()}}
+ save();
+}
+function toast(msg,u){const t=document.getElementById('toast');t.innerHTML=`<span>${esc(msg)}</span>${u?'<button data-cmd="undo">Undo</button>':''}`;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),4000)}
+function stopClip(){clearInterval(clipT);clipT=null;clipPos=0;clipId=null}
+function delegate(t){snap();t.st='working';S.menu=null;render();toast(`Delegated to Plaud. You’ll review before anything is sent.`,true);
+ setTimeout(()=>{const x=S.tasks.find(y=>y.id===t.id);if(x&&x.st==='working'){x.st='ready';render();toast(`Draft ready: ${x.title}`)}},1800)}
+function saveEdit(){const id=S.editing;if(!id)return;const e=document.getElementById('edit-'+id);const t=S.tasks.find(x=>x.id===id);if(e&&e.value.trim())t.title=e.value.trim();S.editing=null}
+document.addEventListener('click',e=>{
+ const v=e.target.closest('[data-view]');if(v){saveEdit();stopClip();S.view=v.dataset.view;S.menu=null;S.open=null;S.cite=null;render();return}
+ const b=e.target.closest('[data-cmd]');
+ if(!b){if(S.menu){S.menu=null;render()}return}
+ if(S.editing&&!b.closest('.edit')){saveEdit()}
+ const cmd=b.dataset.cmd,t=S.tasks.find(x=>x.id===b.dataset.id);
+ switch(cmd){
+  case 'reset':S=fresh();stopClip();render();toast('Reset');break;
+  case 'who':S.who=b.dataset.v;render();break;
+  case 'group':S.group=b.dataset.v;render();break;
+  case 'expand':stopClip();S.open=S.open===t.id?null:t.id;S.menu=null;render();break;
+  case 'ctx':S.menu=null;if(S.view==='page'){S.cite=t.id}else S.open=t.id;render();break;
+  case 'cite':stopClip();S.cite=S.cite===t.id?null:t.id;render();break;
+  case 'menu':S.menu=S.menu?.id===t.id?null:{id:t.id};render();break;
+  case 'sub':S.menu=S.menu?.id===t.id&&S.menu.sub===b.dataset.v?null:{id:t.id,sub:b.dataset.v};render();break;
+  case 'complete':snap();t.st='done';if(S.open===t.id)S.open=null;stopClip();S.menu=null;t.skipped=false;render();toast(t.owner==='me'?'Completed':`Marked ${first(t.owner)}’s task complete`,true);break;
+  case 'reopen':snap();t.st='open';render();break;
+  case 'delegate':delegate(t);break;
+  case 'approve':{snap();const o=document.getElementById('out-'+t.id);if(o)t.out=o.value;t.st='done';S.open=null;render();toast(`${t.kind==='doc'?'Saved':'Sent'} and completed: ${t.title}`,true);break}
+  case 'discard':snap();t.st='open';S.open=null;render();toast('Draft discarded. The task is yours again.',true);break;
+  case 'edit':S.menu=null;S.editing=t.id;render();break;
+  case 'setdate':snap();t.due=b.dataset.v;S.menu=null;render();toast(t.due?`Due ${due(t.due).l}`:'Date cleared',true);break;
+  case 'setwho':snap();t.owner=b.dataset.v;S.menu=null;render();toast(`Assigned to ${people[t.owner]}`,true);break;
+  case 'dismiss':snap();t.st='dismissed';S.menu=null;if(S.open===t.id)S.open=null;render();toast('Removed. Plaud will learn from this.',true);break;
+  case 'skip':t.skipped=true;S.menu=null;stopClip();render();break;
+  case 'toast':toast(b.dataset.msg);break;
+  case 'undo':if(undo){S=JSON.parse(undo);undo=null;stopClip();render();toast('Undone')}break;
+  case 'play':{if(clipT&&clipId===t.id){stopClip();render();break}stopClip();clipId=t.id;clipT=setInterval(()=>{clipPos=Math.min(100,clipPos+2.5);const f=document.getElementById('pf-'+t.id);if(f)f.style.width=clipPos+'%';if(clipPos>=100){stopClip();render()}},100);render();toast('Playing 20 seconds around the quote (no audio in this prototype)');break}
+ }
+});
+document.addEventListener('keydown',e=>{
+ if(e.target.classList?.contains('edit')){if(e.key==='Enter'){saveEdit();render()}if(e.key==='Escape'){S.editing=null;render()}return}
+ if(['TEXTAREA','INPUT'].includes(e.target.tagName))return;
+ if(e.key==='Escape'){S.menu=null;S.open=null;S.cite=null;render();return}
+ if(S.view!=='focus')return;
+ const t=focusQueue()[0];if(!t)return;
+ if(e.key==='e')document.querySelector(`.fcard [data-cmd="complete"]`)?.click();
+ if(e.key==='d')document.querySelector(`.fcard [data-cmd="delegate"]`)?.click();
+ if(e.key==='s')document.querySelector(`.fcard [data-cmd="skip"]`)?.click();
+});
+render();
+</script>
+</body>
+</html>

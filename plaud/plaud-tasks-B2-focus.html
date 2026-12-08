@@ -1,0 +1,632 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Plaud Tasks B2</title>
+<meta name="description" content="Plaud Tasks variant B2: closes the loop, shows uncertainty, waiting-on and push-and-tell. Fictional data.">
+<style>
+:root{color-scheme:dark;--bg:#0e0e0e;--rail:#191919;--surface:#1a1a1a;--raised:#232323;--hover:#1f1f1f;--line:#2b2b2b;--line2:#3d3d3d;--text:#f2f2f1;--muted:#9d9d9b;--dim:#6c6c6a;--accent:#b6a0ec;--accentLine:#4b425d;--accentBg:#1f1b28;--green:#a6c8b5;--greenBg:#18211c;--greenLine:#33463b;--amber:#d4b888;--amberBg:#221d15;--amberLine:#4d4230;font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:14px}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text)}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0;padding:0}
+button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+svg{width:16px;height:16px;flex-shrink:0;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.muted{color:var(--muted)}.dim{color:var(--dim)}.over{color:var(--amber)}.ok{color:var(--green)}.acc{color:var(--accent)}
+/* chrome */
+.shell{display:flex;min-height:100vh}
+.sidebar{width:224px;background:var(--rail);border-right:1px solid var(--line);padding:22px 12px 16px;display:flex;flex-direction:column;position:fixed;inset:0 auto 0 0;z-index:5}
+.brand{display:flex;align-items:center;gap:10px;padding:4px 8px 24px;font-weight:600;font-size:15px}
+.avatar{width:26px;height:26px;display:grid;place-items:center;border-radius:7px;background:#418980;color:#fff;font-size:13px}
+.recbtn{display:flex;align-items:center;justify-content:center;gap:8px;background:#f2f2f1;color:#111;border-radius:7px;height:40px;margin-bottom:22px;font-weight:500}
+.nav{display:flex;flex-direction:column;gap:2px}
+.nav button{display:flex;align-items:center;gap:11px;padding:10px;border-radius:7px;text-align:left;width:100%;font-size:14px}
+.nav button:hover{background:#262626}.nav button.on{background:#2e2e2e}
+.nav .n{margin-left:auto;font-size:12px;color:var(--muted)}
+.nav .sub{padding:7px 10px 7px 39px;font-size:13px;color:var(--muted)}
+.nav .sub.on{background:#262626;color:var(--text)}
+.nav .sub i{width:7px;height:7px;border-radius:2px;display:inline-block;margin-right:2px}
+.newtag{font-size:10px;letter-spacing:.06em;color:var(--accent);border:1px solid var(--accentLine);border-radius:4px;padding:1px 4px}
+.side-foot{margin-top:auto;font-size:12px;color:var(--muted);padding:0 8px;display:flex;flex-direction:column;gap:8px}
+.side-foot .takes{display:flex;gap:4px 10px;flex-wrap:wrap}.side-foot a{color:var(--dim);text-decoration:none;white-space:nowrap}.side-foot a:hover,.side-foot a.on{color:var(--text)}
+.side-foot button{color:var(--dim);text-align:left;font-size:12px}
+.main{margin-left:224px;flex:1;min-width:0}
+.topbar{height:60px;display:flex;align-items:center;gap:12px;padding:0 28px;border-bottom:1px solid var(--line)}
+.topbar h1{font-size:16px;font-weight:600;margin:0}
+.topbar .sp{flex:1}
+.wrap{max-width:900px;margin:0 auto;padding:22px 28px 120px}
+@media (max-width:760px){.sidebar{display:none}.main{margin-left:0}}
+/* common */
+.bar{display:flex;align-items:center;gap:8px;margin:10px 0 6px;flex-wrap:wrap}
+.chipbtn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:7px;padding:5px 10px;font-size:13px;color:var(--muted)}
+.chipbtn:hover{border-color:var(--line2);color:var(--text)}
+.chipbtn.on{color:var(--text);border-color:var(--line2);background:var(--raised)}
+.sp{flex:1}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:1px solid var(--line2);border-radius:8px;padding:8px 13px;font-size:13px;white-space:nowrap}
+.btn:hover{background:var(--raised)}
+.btn.primary{background:#f2f2f1;color:#111;border-color:#f2f2f1;font-weight:500}
+.btn.primary:hover{background:#dcdcdc}
+.btn.plaud{border-color:var(--accentLine);color:var(--accent)}
+.btn.plaud:hover{background:var(--accentBg)}
+.btn.ghost{border-color:transparent;color:var(--muted)}
+.btn.ghost:hover{color:var(--text)}
+.btn.sm{padding:5px 10px;font-size:12px;border-radius:7px}
+.btn.lg{padding:12px 18px;font-size:14px}
+.face{width:20px;height:20px;border-radius:50%;display:inline-grid;place-items:center;font-size:10px;font-weight:600;background:#3a3a3a;flex-shrink:0}
+.face.me{background:#418980;color:#fff}
+.face.unk{background:transparent;border:1px dashed var(--amber);color:var(--amber)}
+.proj{font-size:12px;color:var(--muted);display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.proj i{width:7px;height:7px;border-radius:2px;display:inline-block}
+.chk{width:18px;height:18px;border-radius:50%;border:1.5px solid var(--line2);display:grid;place-items:center;flex-shrink:0}
+.chk svg{width:11px;height:11px;opacity:0}
+.chk:hover{border-color:var(--green)}.chk:hover svg{opacity:.8;color:var(--green)}
+.chk.theirs{border-style:dashed}
+.chk.done{border-color:var(--green)}.chk.done svg{opacity:1;color:var(--green)}
+.flag{display:inline-flex;align-items:center;gap:5px;font-size:12px;border-radius:5px;padding:1px 7px;white-space:nowrap}
+.flag.amber{color:var(--amber);background:var(--amberBg)}
+.flag.acc{color:var(--accent);background:var(--accentBg)}
+.flag.green{color:var(--green);background:var(--greenBg)}
+.flag.dim{color:var(--muted);background:var(--raised)}
+.spin{width:12px;height:12px;border:2px solid var(--accentLine);border-top-color:var(--accent);border-radius:50%;animation:s 1s linear infinite;flex-shrink:0}
+@keyframes s{to{transform:rotate(360deg)}}
+.cov{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);flex-wrap:wrap}
+.cov b{color:var(--text);font-weight:500}
+.cov .dot{width:4px;height:4px;border-radius:50%;background:var(--line2)}
+.upnext{display:flex;align-items:center;gap:14px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:14px 0 6px}
+.upnext .t{flex:1}
+.upnext .t b{font-weight:500;display:block}
+.upnext .t span{font-size:13px;color:var(--muted)}
+.connector{margin-top:34px;font-size:13px;color:var(--muted);border-top:1px solid var(--line);padding-top:16px;display:flex;gap:10px;align-items:center}
+/* menu */
+.menuwrap{position:relative}
+.menu{position:absolute;right:0;top:30px;z-index:30;background:#242424;border:1px solid var(--line2);border-radius:10px;padding:5px;min-width:210px;box-shadow:0 12px 30px rgba(0,0,0,.5)}
+.menu button{display:flex;align-items:center;gap:10px;width:100%;padding:7px 10px;border-radius:6px;font-size:13px;text-align:left}
+.menu button:hover{background:#303030}
+.menu button svg{color:var(--muted)}
+.menu .kb{margin-left:auto}
+.menu .h{font-size:11px;color:var(--dim);padding:6px 10px 4px}
+.menu hr{border:0;border-top:1px solid var(--line);margin:4px 0}
+.menu .danger,.menu .danger svg{color:var(--amber)}
+.icon{width:28px;height:28px;border-radius:6px;display:grid;place-items:center;color:var(--muted)}
+.icon:hover{background:var(--raised);color:var(--text)}
+.edit{background:var(--bg);border:1px solid var(--line2);border-radius:6px;padding:4px 8px;width:100%}
+.kb{font-size:11px;color:var(--dim);border:1px solid var(--line2);border-radius:4px;padding:0 4px}
+.btn.primary .kb{color:#555;border-color:#bbb}
+/* context + banners */
+.ctx{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.ctx .src{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted)}
+.ctx .line{font-size:13px;color:var(--dim);margin:6px 0;line-height:1.45}
+.ctx blockquote{margin:8px 0;font-size:15px;line-height:1.45;border-left:2px solid var(--accent);padding-left:12px}
+.ctx .spk{font-size:12px;color:var(--muted);margin-top:4px}
+.ctx .also{border-top:1px solid var(--line);margin-top:12px;padding-top:10px;font-size:13px;color:var(--muted)}
+.ctx .also div{margin-top:4px;color:var(--text)}
+.ctx .also small{color:var(--dim);font-size:12px;margin-left:6px}
+.play{width:26px;height:26px;border-radius:50%;background:#f2f2f1;color:#111;display:grid;place-items:center}
+.play svg{width:10px;height:10px;fill:#111;stroke:#111}
+.ptrack{flex:1;height:3px;background:var(--raised);border-radius:3px;overflow:hidden;max-width:180px}
+.pfill{height:100%;background:var(--accent);width:0}
+.banner{border-radius:10px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.banner.amber{background:var(--amberBg);border:1px solid var(--amberLine)}
+.banner.acc{background:var(--accentBg);border:1px solid var(--accentLine)}
+.banner.green{background:var(--greenBg);border:1px solid var(--greenLine)}
+.banner .hd{display:flex;align-items:center;gap:8px;font-size:14px}
+.banner .hd b{font-weight:500}
+.banner q{font-size:13px;color:var(--muted);quotes:"“" "”"}
+.banner .src{font-size:12px;color:var(--dim)}
+.banner .row{display:flex;gap:8px;flex-wrap:wrap}
+.draft{background:var(--accentBg);border:1px solid var(--accentLine);border-radius:10px;padding:14px 16px}
+.draft .hd{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--accent);margin-bottom:8px}
+.draft textarea{width:100%;min-height:140px;background:var(--bg);border:1px solid var(--line2);border-radius:8px;padding:10px 12px;line-height:1.5;resize:vertical}
+.draft .ft{display:flex;gap:8px;margin-top:10px;align-items:center;flex-wrap:wrap}
+.draft .ft .note{margin-left:auto;font-size:12px;color:var(--dim)}
+.opts{display:flex;gap:8px;flex-wrap:wrap}
+.opt{border:1px solid var(--line2);border-radius:999px;padding:6px 12px;font-size:13px;display:inline-flex;gap:6px;align-items:center}
+.opt:hover{background:var(--raised)}
+.opt.on{background:#f2f2f1;color:#111;border-color:#f2f2f1}
+/* A list */
+.group{margin-top:18px}
+.gh{font-size:12px;color:var(--muted);padding:6px 8px;display:flex;gap:8px;align-items:center}
+.gh .n{color:var(--dim)}
+.row{display:flex;align-items:center;gap:12px;padding:9px 8px;border-radius:8px}
+.row:hover,.row.open{background:var(--hover)}
+.row .t{flex:1;min-width:0;cursor:pointer;display:flex;align-items:center;gap:8px;overflow:hidden}
+.row .t span.tt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .props{display:flex;align-items:center;gap:12px}
+.row .due{font-size:12px;color:var(--muted);width:84px;text-align:right}
+.row .hov{display:flex;gap:2px;opacity:0;transition:opacity .1s}
+.row:hover .hov,.row.open .hov,.row .hov.keep{opacity:1}
+.expand{padding:4px 8px 16px 38px;display:flex;flex-direction:column;gap:10px}
+.acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.row.done .tt{color:var(--dim);text-decoration:line-through}
+.proof{font-size:12px;color:var(--muted);padding:0 8px 8px 38px;margin-top:-4px}
+.proof q{quotes:"“" "”"}
+/* B focus */
+.fprog{display:flex;align-items:center;gap:12px;font-size:13px;color:var(--muted);margin:14px 0 18px}
+.ftrack{flex:1;height:4px;background:var(--raised);border-radius:3px;overflow:hidden}
+.ffill{height:100%;background:var(--accent);transition:width .3s}
+.fcard{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:24px 28px;display:flex;flex-direction:column;gap:16px}
+.fcard .meta{display:flex;gap:12px;align-items:center;font-size:13px;color:var(--muted)}
+.fcard .meta .menuwrap{margin-left:auto}
+.fcard h2{font-size:26px;font-weight:600;line-height:1.25;margin:0}
+.fcard .ctx{background:var(--bg)}
+.fcard .acts2{display:flex;gap:10px}
+.fcard .acts2 .btn{flex:1}
+.fcard .hint{font-size:12px;color:var(--dim);text-align:center;margin-top:-6px}
+.tray{margin-top:26px}
+.tray .gh{padding-left:0}
+.trow{display:flex;align-items:center;gap:12px;padding:11px 14px;border:1px solid var(--line);border-radius:10px;margin-bottom:8px}
+.trow .t{flex:1}
+.fdone{text-align:center;padding:36px 0 10px}
+.fdone h2{font-size:24px;margin:0 0 8px}
+/* D projects */
+.page h1{font-size:30px;margin:0 0 4px}
+.page h3{font-size:16px;font-weight:600;margin:28px 0 6px;display:flex;align-items:center;gap:8px}
+.page h3 .n{font-size:12px;color:var(--dim);font-weight:400}
+.lede{font-size:14px;color:var(--muted);margin:4px 0 8px;line-height:1.5}
+.block{display:flex;align-items:flex-start;gap:10px;padding:5px 6px;border-radius:6px;line-height:1.55;font-size:15px}
+.block:hover{background:var(--hover)}
+.block .chk{margin-top:3px}
+.block .body{flex:1}
+.block .body .ttl{cursor:text}
+.block.done .ttl{color:var(--dim);text-decoration:line-through}
+.cite{display:inline-flex;align-items:center;gap:4px;font-size:12px;color:var(--muted);border:1px solid var(--line);border-radius:5px;padding:0 6px;margin-left:6px;vertical-align:1px}
+.cite:hover,.cite.on{color:var(--text);border-color:var(--line2);background:var(--raised)}
+.cite.placed{color:var(--accent);border-color:var(--accentLine)}
+.mention{color:var(--muted)}
+.dueinl{font-size:13px;margin-left:6px}
+.block .flag{margin-left:6px;vertical-align:1px}
+.block .hov{display:flex;gap:2px;opacity:0}
+.block:hover .hov,.block .hov.keep{opacity:1}
+.nest{margin:4px 0 10px 34px;display:flex;flex-direction:column;gap:8px}
+.plaudline{font-size:13px;color:var(--accent);display:flex;align-items:center;gap:8px;padding:2px 0}
+.plaudline button{text-decoration:underline;text-underline-offset:3px}
+.pmeta{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);margin:8px 0 18px;flex-wrap:wrap}
+.faces{display:flex;gap:3px}
+.status{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:8px}
+.status .sh{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--accent);margin-bottom:6px}
+.status p{margin:0;font-size:15px;line-height:1.6}
+.status .cite{cursor:default}
+.add{display:flex;align-items:center;gap:10px;padding:6px;margin-top:6px;border-radius:6px;color:var(--dim)}
+.add:hover{background:var(--hover)}
+.add .plus{width:18px;text-align:center;font-size:16px}
+.add input{flex:1;background:none;border:0;outline:none;font-size:15px;color:var(--text)}
+.add input::placeholder{color:var(--dim)}
+.convo{display:flex;align-items:center;gap:12px;padding:9px 6px;border-bottom:1px solid var(--line);font-size:14px}
+.convo .t{flex:1;cursor:pointer}
+.convo .sum{display:block;font-size:12px;color:var(--dim);margin-top:2px}
+.fgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.fcardp{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px;text-align:left}
+.fcardp:hover{border-color:var(--line2)}
+.fcardp b{display:flex;align-items:center;gap:7px;font-weight:500;margin-bottom:6px}
+.fcardp b i{width:8px;height:8px;border-radius:2px}
+.fcardp .faces{margin-top:10px}
+.urec{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:12px}
+.urec .hd{display:flex;align-items:center;gap:10px}
+.urec .hd .t{flex:1}
+.urec .tl{display:flex;align-items:center;gap:8px;font-size:14px;padding:6px 0 0 26px;color:var(--muted)}
+.urec .tl b{color:var(--text);font-weight:400}
+.rcard{background:var(--surface);border:1px solid var(--amberLine);border-radius:12px;padding:14px 16px;margin:6px 0 10px;display:flex;flex-direction:column;gap:10px}
+.rcard .q{display:flex;align-items:center;gap:8px;font-weight:500}
+.rcard blockquote{margin:0;font-size:14px;line-height:1.45;color:var(--text)}
+.rcard .src{font-size:12px;color:var(--dim)}
+#toast{position:fixed;left:calc(50% + 112px);bottom:24px;transform:translateX(-50%) translateY(16px);opacity:0;background:#f2f2f1;color:#111;border-radius:10px;padding:10px 14px;font-size:13px;display:flex;gap:14px;align-items:center;transition:.2s;pointer-events:none;z-index:50;max-width:80vw}
+#toast.show{opacity:1;transform:translateX(-50%);pointer-events:auto}
+#toast button{font-weight:600;text-decoration:underline}
+#toast .tg{font-size:11px;border:1px solid #c9b8f4;color:#5b3fbf;border-radius:4px;padding:0 5px}
+@media (max-width:640px){.row .props .proj{display:none}.fcard{padding:20px}.fcard .acts2{flex-direction:column}.fgrid{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="shell"><aside class="sidebar"><div class="brand"><div class="avatar">C</div>Personal workspace</div>
+<button class="recbtn" data-cmd="toast" data-msg="Recording is outside this prototype"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2m-7 9v3"/></svg>Start recording</button>
+<nav class="nav" aria-label="Main" id="nav"></nav>
+<div class="side-foot"><span>Concept B2 · fictional data</span>
+<span class="takes"><a href="plaud-tasks-A2-list.html" class="">A2 · List</a><a href="plaud-tasks-B2-focus.html" class="on">B2 · Focus</a><a href="plaud-tasks-D2-projects.html" class="">D2 · Projects</a></span>
+<span class="takes"><span class="dim">Earlier:</span><a href="plaud-tasks-A-list.html">A</a><a href="plaud-tasks-B-focus.html">B</a><a href="plaud-tasks-C-page.html">C</a><a href="plaud-tasks-D-projects.html">D</a></span>
+<button data-cmd="reset">Reset prototype</button></div></aside>
+<div class="main"><div class="topbar" id="topbar"></div><main class="wrap" id="app"></main></div></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<script>
+const VARIANT='B';
+const TODAY='2026-12-07';
+const I={check:'<path d="m5 12 4 4L19 6"/>',spark:'<path d="m12 3 2.2 6.8L21 12l-6.8 2.2L12 21l-2.2-6.8L3 12l6.8-2.2z"/>',more:'<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>',quote:'<path d="M3 12h2m3-5v10m4-13v16m4-11v6m4-3h1"/>',play:'<path d="M7 4v16l13-8z"/>',pause:'<path d="M7 4h4v16H7zM14 4h4v16h-4z"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',pencil:'<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13 7 4 4"/>',cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 2v5m10-5v5M3 10h18"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>',ban:'<circle cx="12" cy="12" r="9"/><path d="m6 6 12 12"/>',folder:'<path d="M3 7V4h7l2 3h9v13H3z"/>',home:'<path d="m3 10 9-7 9 7v11h-6v-7H9v7H3z"/>',tasks:'<rect x="4" y="4" width="16" height="16" rx="3"/><path d="m8 12 3 3 5-6"/>',send:'<path d="M4 12 20 4l-6 16-3-7z"/>',arrow:'<path d="M5 12h14m-6-6 6 6-6 6"/>',back:'<path d="M19 12H5m6-6-6 6 6 6"/>',hourglass:'<path d="M6 3h12M6 21h12M7 3c0 5 10 6 10 9s-10 4-10 9M17 3c0 5-10 6-10 9"/>',alert:'<path d="M12 4 2 20h20z"/><path d="M12 10v4m0 3v.01"/>',plug:'<path d="M9 3v5m6-5v5M6 8h12v3a6 6 0 0 1-12 0zm6 9v4"/>'};
+const ic=n=>`<svg viewBox="0 0 24 24" aria-hidden="true">${I[n]}</svg>`;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const people={me:'You',ana:'Ana Ruiz',ben:'Ben Cho',sam:'Sam Ortiz',dana:'Dana Kim',priya:'Priya Shah',leo:'Leo Park'};
+const first=p=>p==='me'?'You':p==='?'?'Speaker 2':people[p].split(' ')[0];
+const ini=p=>p==='me'?'C':p==='?'?'?':people[p].split(' ').map(x=>x[0]).join('');
+const face=p=>`<span class="face ${p==='me'?'me':p==='?'?'unk':''}" title="${esc(p==='?'?'Unclear speaker':people[p])}">${ini(p)}</span>`;
+const projects={allhands:{n:'All-hands',c:'#8fa8c8'},acme:{n:'Acme deal',c:'#c8a68f'},bright:{n:'Brightline pilot',c:'#a6c8b5'},onboard:{n:'Onboarding',c:'#b6a0ec'}};
+const C=(r,st)=>`<span class="cite">${ic('quote')}${r} ${st}</span>`;
+const pmeta={
+ allhands:{people:['ana','ben','sam'],next:'Presenting Fri, Dec 11 · 10:00 AM',subs:[['pres','Presentation'],['logi','Logistics']],status:()=>`Presenting Friday at 10. Ana opens and closes, Ben covers Q4 results, and you run the product demo in between ${C('All-hands planning','08:02')}. Dry run Thursday. Ben needs your churn numbers before he can finish his section ${C('Team standup','11:05')}.`},
+ acme:{people:['dana'],next:'Acme sync · today 3:00 PM',status:()=>`Dana’s board now meets Tue, Dec 15, a week later than planned ${C('Team standup','07:20')}. They want revised pricing before then. Which plan fits depends on their EU data residency requirement, which Dana is checking ${C('Acme sync','25:30')}.`},
+ bright:{people:['priya','leo'],next:'No meeting scheduled',status:()=>`Pilot is pencilled in for the week of the 14th, pending Priya’s confirmation by Wednesday ${C('Brightline call','15:48')}. The Northwind case study is late, and Priya needs it to make the case internally ${C('Brightline call','09:12')}. Leo has the pilot agreement.`},
+ onboard:{people:['sam'],next:'Spec lock this week',status:()=>`Sam wants to lock the onboarding spec this week ${C('Hallway with Sam','02:05')}. Your review is the open item. The activation dashboard hasn’t come up since the kickoff.`}
+};
+const recMeta={
+ 'All-hands planning':{folder:'allhands',when:'Today · 11:00 AM',dur:'22 min',sum:'Split Friday’s presentation: Ana intro and close, Ben Q4 results, you the demo.'},
+ 'Q4 product review':{folder:'allhands',when:'Thu, Dec 3 · 4:00 PM',dur:'45 min',sum:'Q4 metrics and what ships in Q1.'},
+ 'Acme sync':{folder:'acme',when:'Tue, Dec 1 · 2:14 PM',dur:'32 min',sum:'Pricing push-back. EU data residency still open.'},
+ 'Brightline call':{folder:'bright',when:'Wed, Dec 2 · 11:00 AM',dur:'18 min',sum:'Pilot timing, and a customer story for Priya’s internal case.'},
+ 'Onboarding kickoff':{folder:'onboard',when:'Fri, Nov 20 · 1:00 PM',dur:'40 min',sum:'People drop off at step 3. Sam owns the spec.'},
+ 'Team standup':{folder:null,when:'Fri, Dec 4 · 9:30 AM',dur:'15 min',sum:'Updates on all-hands prep and the Acme deal.'},
+ 'Hallway with Sam':{folder:null,when:'Today · 10:40 AM',dur:'4 min',sum:'Sam wants the onboarding spec locked this week.',suggest:'onboard'}
+};
+const T=(o)=>({also:[],before:'',after:'',st:'open',...o});
+const seed=[
+ T({id:'t2',title:'Send Priya the Northwind case study',proj:'bright',due:'2026-12-04',owner:'me',to:'priya',obj:'the Northwind case study',rec:'Brightline call',when:'Wed, Dec 2',stamp:'09:12',speaker:'You',before:'Priya: Do you have a customer story like ours?',quote:'I’ll send over the Northwind case study by Friday.',after:'Priya: That would help me make the case internally.',
+  ask:'Draft an email to Priya with the Northwind case study attached',kind:'email',out:'Hi Priya,\n\nHere’s the Northwind case study I mentioned on our call. The section on rollout timing is probably the most relevant for your team.\n\nChristian'}),
+ T({id:'t6',title:'Send Ben the Q4 churn numbers',proj:'allhands',sub:'pres',due:'2026-12-07',owner:'me',to:'ben',rec:'Team standup',when:'Fri, Dec 4',stamp:'11:05',speaker:'You',before:'Ben: I need churn for the core section.',quote:'I’ll send you the Q4 churn numbers tonight.',
+  ask:'Pull the Q4 churn figures from the Q4 product review and message Ben',kind:'message',out:'Ben, Q4 churn numbers for the core section:\n\n• Logo churn: 2.1% (down from 2.6% in Q3)\n• Net revenue retention: 112%\n\nFrom the Q4 product review on Dec 3 (18:40).'}),
+ T({id:'t1',title:'Send Dana the revised pricing sheet',proj:'acme',due:'2026-12-08',owner:'me',to:'dana',rec:'Acme sync',when:'Tue, Dec 1',stamp:'18:42',speaker:'You',before:'Dana: Can we see revised pricing before our board meets?',quote:'I’ll get you the updated pricing before your board meeting.',after:'Dana: Perfect, that’s what I need.',
+  also:[{rec:'Team standup',when:'Fri, Dec 4',stamp:'07:20',text:'Acme pushed their board to the 15th, so pricing can wait a few days.'}],
+  drift:{text:'Acme’s board moved to Tue, Dec 15',rec:'Team standup',stamp:'07:20',quote:'Acme pushed their board to the 15th, so pricing can wait a few days.',due:'2026-12-14'},
+  ask:'Draft an email to Dana with the revised pricing sheet attached',kind:'email',out:'Hi Dana,\n\nHere’s the revised pricing sheet ahead of your board meeting. It reflects the smaller initial scope we discussed.\n\nChristian'}),
+ T({id:'t3',title:'Build the product demo section',proj:'allhands',sub:'pres',due:'2026-12-10',owner:'me',to:'ana',rec:'All-hands planning',when:'Today',stamp:'08:15',speaker:'You',before:'Ana: I’ll open and close. Ben, can you take the Q4 numbers?',quote:'Then I’ll take the product demo, right after Ben’s numbers.',after:'Ben: Works. Let’s do a dry run Thursday.',
+  ask:'Outline a 6-minute demo that follows Ben’s Q4 numbers and hands off to Ana',kind:'doc',out:'Product demo · about 6 minutes\n\n1. Set up (30 sec): the customer problem Q4 was about\n2. Live demo (4 min): new onboarding flow, then follow-up actions\n3. What’s next (1 min): two things shipping in Q1\n4. Hand to Ana for the close'}),
+ T({id:'t5',title:'Review the onboarding spec',proj:'onboard',due:'2026-12-11',owner:'me',to:'sam',rec:'Hallway with Sam',when:'Today',stamp:'02:05',speaker:'You',before:'Sam: Can you look at the onboarding spec? I want to lock it this week.',quote:'Yeah, I’ll go through the onboarding spec before Friday.',after:'Sam: Great, thanks.',
+  ask:'Read the spec and list the open questions Sam raised in recent conversations',kind:'doc',out:'Open questions for the onboarding spec\n\n1. Is the workspace invite step required? (Sam, hallway today)\n2. Where does the empty state send people? (Kickoff, Nov 20)\n3. No success metric yet for step 3.'}),
+ T({id:'t11',title:'Assemble the final deck',proj:'allhands',sub:'pres',due:'2026-12-11',owner:'me',to:'ana',rec:'All-hands planning',when:'Today',stamp:'19:40',speaker:'You',before:'Ana: Who puts it all together?',quote:'I’ll stitch the three sections into one deck before we go on.',after:'Ana: Perfect.',
+  ask:'Combine Ana’s, Ben’s and your sections into one deck and flag gaps',kind:'doc',out:'Final deck · draft order\n\n1. Intro (Ana)\n2. Q4 results (Ben), waiting on churn numbers\n3. Product demo (you)\n4. Close (Ana)\n\nGap: no transition slide between Q4 results and the demo.'}),
+ T({id:'t4',title:'Introduce Dana to our security lead',proj:'acme',due:'',owner:'me',to:'dana',rec:'Acme sync',when:'Tue, Dec 1',stamp:'24:10',speaker:'You',before:'Dana: Our team still has questions about EU data residency.',quote:'I’ll connect you with our security lead on the EU residency question.',after:'Dana: That would really help.',
+  ask:'Draft an intro email between Dana and Morgan, our security lead',kind:'email',out:'Hi Dana, hi Morgan,\n\nDana, meet Morgan, who leads security here. Morgan, Dana’s team at Acme has questions about EU data residency.\n\nChristian'}),
+ T({id:'t13',title:'Update the activation dashboard',proj:'onboard',due:'',owner:'me',to:'sam',rec:'Onboarding kickoff',when:'Fri, Nov 20',stamp:'33:20',speaker:'You',before:'Sam: We can’t see where people drop off.',quote:'I’ll update the activation dashboard so we can see the drop-off.',quiet:'Nov 20',
+  ask:'Draft the dashboard changes: a step-by-step drop-off chart for onboarding',kind:'doc',out:'Activation dashboard changes\n\n1. Funnel by onboarding step, weekly\n2. Drop-off at step 3, split by invite vs no invite'}),
+ T({id:'t7',title:'Write the intro and conclusion',proj:'allhands',sub:'pres',due:'2026-12-10',owner:'ana',rec:'All-hands planning',when:'Today',stamp:'07:52',speaker:'Ana',before:'You: How do we split this up?',quote:'I’ll open and close, so I’ll write the intro and the conclusion.',after:'Ben: Then I’ve got the middle.',
+  ask:'Draft a nudge to Ana before Thursday’s dry run',kind:'message',out:'Hi Ana, how are the intro and close coming? Happy to swap drafts before Thursday’s dry run.'}),
+ T({id:'t9',title:'Draft the core section on Q4 results',proj:'allhands',sub:'pres',due:'2026-12-10',owner:'ben',rec:'All-hands planning',when:'Today',stamp:'08:02',speaker:'Ben',before:'Ana: Ben, can you take the Q4 numbers?',quote:'Yeah, I’ll pull the Q4 numbers into the core section.',
+  ask:'Draft a nudge to Ben about the Q4 section',kind:'message',out:'Hi Ben, how’s the Q4 section coming? A rough version by Wednesday would help me line up the demo.'}),
+ T({id:'t10',title:'Book the room and the livestream',proj:'allhands',sub:'logi',due:'2026-12-09',owner:'sam',rec:'Team standup',when:'Fri, Dec 4',stamp:'06:30',speaker:'Sam',before:'You: Do we have the big room Friday?',quote:'I’ll book the room and get the livestream set up by Wednesday.',
+  ask:'Draft a nudge to Sam about the room and stream',kind:'message',out:'Hi Sam, are the room and livestream set for Friday?'}),
+ T({id:'t8',title:'Confirm EU data residency requirements',proj:'acme',due:'',owner:'dana',rec:'Acme sync',when:'Tue, Dec 1',stamp:'25:30',speaker:'Dana',before:'You: Where does your data residency requirement stand?',quote:'I’ll find out where our requirement stands and let you know.',after:'You: Thanks, that decides which plan works.',
+  ask:'Draft a nudge to Dana about the residency question',kind:'email',out:'Hi Dana,\n\nChecking in on the EU data residency question from last week. Once we know where your requirement stands, I can confirm which plan fits.\n\nChristian'}),
+ T({id:'t12',title:'Confirm the pilot start date',proj:'bright',due:'2026-12-09',owner:'priya',rec:'Brightline call',when:'Wed, Dec 2',stamp:'15:48',speaker:'Priya',before:'You: When could the pilot start?',quote:'We’ll confirm the pilot start date by Wednesday.',after:'You: Great, we’ll hold the week of the 14th.',
+  ask:'Draft a nudge to Priya about the pilot date',kind:'email',out:'Hi Priya,\n\nFollowing up on the pilot start date. We’re holding the week of the 14th on our side.\n\nChristian'}),
+ T({id:'t16',title:'Introduce us to the Brightline research team',proj:'bright',due:'',owner:'?',rec:'Brightline call',when:'Wed, Dec 2',stamp:'12:30',speaker:'Speaker 2',quote:'I can make an intro to our research team.',st:'review',
+  review:{type:'speaker',q:'Who’s Speaker 2?',why:'Two Brightline voices were on this call.',options:['priya','leo']},ask:'Draft a nudge about the research team intro',kind:'email',out:'Hi,\n\nFollowing up on the intro to your research team you offered on our call.\n\nChristian'}),
+ T({id:'t17',title:'Loop in legal on data residency',proj:'acme',due:'',owner:'?',rec:'Hallway with Sam',when:'Today',stamp:'03:10',speaker:'Sam',quote:'We should loop in legal on the data residency question.',st:'review',
+  review:{type:'commit',q:'Is this a task?',why:'“We should” with nobody named.',who:'sam'},ask:'Draft a note to legal about EU data residency',kind:'email',out:'Hi legal team,\n\nAcme has questions about EU data residency. Could someone join a call this week?\n\nChristian'}),
+ T({id:'t14',title:'Send Sam the onboarding research deck',proj:'onboard',due:'2026-12-07',owner:'me',to:'sam',rec:'Onboarding kickoff',when:'Fri, Nov 20',stamp:'36:02',speaker:'You',quote:'I’ll send you the research deck after this.',st:'done',
+  closedBy:{how:'said',rec:'Hallway with Sam',stamp:'01:10',quote:'Thanks for the research deck, by the way.',who:'Sam'}}),
+ T({id:'t15',title:'Send Leo the pilot agreement',proj:'bright',due:'2026-12-07',owner:'me',to:'leo',rec:'Brightline call',when:'Wed, Dec 2',stamp:'16:20',speaker:'You',quote:'I’ll get the pilot agreement over to Leo on Monday.',st:'done',
+  closedBy:{how:'mail',text:'Seen in sent mail today at 9:14 AM: “Pilot agreement attached”'}})
+];
+const KEY='plaud-tasks-v2-'+VARIANT;
+function fresh(){return{tasks:structuredClone(seed),who:'mine',group:'due',open:null,menu:null,editing:null,cite:null,push:null,pick:null,proj:null,mode:VARIANT==='B'?'focus':'browse',rf:{},skipped:{}}}
+let S;try{S=JSON.parse(localStorage.getItem(KEY))||fresh();S.tasks.forEach(t=>{if(t.st==='working')t.st='ready';if(t.st==='sending'){t.st='done';t.closedBy={how:'mail',text:'Seen in sent mail'}}})}catch{S=fresh()}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
+let undo=null,toastT,clipT,clipPos=0,clipId=null;
+const snap=()=>{undo=JSON.stringify(S)};
+
+/* dates */
+const days=d=>Math.round((Date.parse(d+'T12:00:00Z')-Date.parse(TODAY+'T12:00:00Z'))/864e5);
+const fmt=(d,o)=>new Intl.DateTimeFormat('en-US',{...o,timeZone:'UTC'}).format(new Date(d+'T12:00:00Z'));
+const md=d=>fmt(d,{weekday:'short',month:'short',day:'numeric'});
+function due(d){if(!d)return{l:'No date',c:'dim'};const n=days(d);if(n<0)return{l:`Was due ${fmt(d,{weekday:'short'})}`,c:'over'};if(n===0)return{l:'Today',c:''};if(n===1)return{l:'Tomorrow',c:''};if(n<7)return{l:fmt(d,{weekday:'short'}),c:''};return{l:fmt(d,{month:'short',day:'numeric'}),c:''}}
+
+/* model */
+const live=t=>!['done','dismissed'].includes(t.st);
+const isReview=t=>t.st==='review';
+const mine=t=>t.owner==='me';
+const overdue=t=>t.due&&days(t.due)<0;
+const needsDrift=t=>t.drift&&!t.driftDone&&live(t);
+const needsQuiet=t=>t.quiet&&!t.quietDone&&live(t);
+const recFolder=r=>(S.rf&&r in S.rf)?S.rf[r]:(recMeta[r]?.folder??null);
+const pj=t=>t.projSet||(t.rec&&recFolder(t.rec))||t.proj;
+const placed=t=>!t.projSet&&t.rec&&!recFolder(t.rec);
+const sortKey=t=>(needsDrift(t)||needsQuiet(t)?-30:0)+(t.due?days(t.due):60);
+const by=(a,f)=>[...a].sort((x,y)=>f(x)-f(y));
+const projTag=k=>`<span class="proj"><i style="background:${projects[k].c}"></i>${projects[k].n}</span>`;
+const approveLabel=t=>!mine(t)?(t.kind==='email'?'Send nudge with Gmail':'Send nudge in Slack'):t.kind==='email'?'Send with Gmail':t.kind==='message'?'Send in Slack':'Save to Google Docs';
+const kindNoun=t=>!mine(t)?'a nudge':t.kind==='email'?'an email':t.kind==='message'?'a message':'a doc';
+const delLabel=t=>mine(t)?'Delegate to Plaud':`Nudge ${first(t.owner)}`;
+const lc=s=>s.charAt(0).toLowerCase()+s.slice(1);
+function counts(){const a=S.tasks;return{recs:Object.keys(recMeta).length+1,tasks:a.filter(t=>t.st!=='dismissed').length,review:a.filter(isReview).length,closed:a.filter(t=>t.closedBy).length}}
+
+/* status chips shown inline */
+function chips(t){
+ const o=[];
+ if(isReview(t))o.push(`<span class="flag amber">${ic('alert')}Needs a look</span>`);
+ if(t.st==='working')o.push(`<span class="flag acc"><span class="spin"></span>Plaud is drafting</span>`);
+ if(t.st==='ready')o.push(`<button class="flag acc" data-cmd="expand" data-id="${t.id}">${ic('spark')}Draft ready</button>`);
+ if(t.st==='sending')o.push(`<span class="flag acc"><span class="spin"></span>Watching sent mail</span>`);
+ if(t.st==='waiting')o.push(`<span class="flag dim">${ic('hourglass')}Nudged ${esc(t.waitedOn||'today')}</span>`);
+ if(needsDrift(t))o.push(`<button class="flag amber" data-cmd="expand" data-id="${t.id}">Date may have moved</button>`);
+ if(needsQuiet(t))o.push(`<button class="flag amber" data-cmd="expand" data-id="${t.id}">Quiet since ${t.quiet}</button>`);
+ if(t.pushed&&live(t))o.push(`<span class="flag green">Moved · ${esc(first(t.pushed))} told</span>`);
+ if(t.closedBy)o.push(`<span class="flag green">${ic('check')}Closed by Plaud</span>`);
+ return o.join('');
+}
+/* banners in expanded / card views */
+function banners(t){
+ const o=[];
+ if(isReview(t))o.push(reviewBanner(t));
+ if(needsDrift(t))o.push(`<div class="banner amber"><div class="hd">${ic('cal')}<b>${esc(t.drift.text)}</b></div><q>${esc(t.drift.quote)}</q><span class="src">${esc(t.drift.rec)} · ${t.drift.stamp}</span><div class="row"><button class="btn sm primary" data-cmd="apply-drift" data-id="${t.id}">Move to ${md(t.drift.due)}</button><button class="btn sm" data-cmd="keep-drift" data-id="${t.id}">Keep ${md(t.due)}</button></div></div>`);
+ if(needsQuiet(t))o.push(`<div class="banner amber"><div class="hd">${ic('clock')}<b>Nobody has mentioned this since ${t.quiet}. Still on?</b></div><div class="row"><button class="btn sm primary" data-cmd="keep-quiet" data-id="${t.id}">Yes, keep it</button><button class="btn sm" data-cmd="complete" data-id="${t.id}">Already done</button><button class="btn sm" data-cmd="dismiss" data-id="${t.id}">Drop it</button></div></div>`);
+ if(mine(t)&&overdue(t)&&live(t)&&!isReview(t)&&S.push!==t.id&&t.st==='open')o.push(`<div class="banner acc"><div class="hd">${ic('send')}<b>This slipped. Push it and tell ${esc(first(t.to))}?</b></div><span class="src">Moving a date before it slips further still counts as keeping your word.</span><div class="row"><button class="btn sm plaud" data-cmd="push" data-id="${t.id}">Push and tell ${esc(first(t.to))}</button></div></div>`);
+ if(t.closedBy)o.push(proofBanner(t));
+ if(t.st==='waiting')o.push(`<div class="banner green"><div class="hd">${ic('hourglass')}<b>Waiting on ${esc(first(t.owner))}</b></div><span class="src">Nudged ${esc(t.waitedOn||'today')}. Plaud closes this when ${esc(first(t.owner))} replies or it comes up in a conversation.</span></div>`);
+ return o.join('');
+}
+function proofBanner(t){const c=t.closedBy;return `<div class="banner green"><div class="hd">${ic('check')}<b>Closed by Plaud</b><span class="flag dim">v1.1</span></div>${c.how==='said'?`<q>${esc(c.quote)}</q><span class="src">${esc(c.who)} · ${esc(c.rec)} · ${c.stamp}</span>`:`<span class="src">${esc(c.text)}</span>`}<div class="row"><button class="btn sm" data-cmd="reopen" data-id="${t.id}">Not done, reopen</button></div></div>`}
+function reviewBanner(t,compact){const r=t.review;
+ const opts=r.type==='speaker'?r.options.map(p=>`<button class="opt" data-cmd="answer" data-id="${t.id}" data-v="${p}">${face(p)}${esc(people[p])}</button>`).join('')+`<button class="opt" data-cmd="answer" data-id="${t.id}" data-v="no">Not a task</button>`
+  :`<button class="opt" data-cmd="answer" data-id="${t.id}" data-v="me">Yes, mine</button><button class="opt" data-cmd="answer" data-id="${t.id}" data-v="${r.who}">Yes, ${esc(first(r.who))}’s</button><button class="opt" data-cmd="answer" data-id="${t.id}" data-v="no">No</button>`;
+ return `<div class="banner amber" ${compact?'style="background:none;border:0;padding:0"':''}>${compact?`<span class="src">${esc(r.why)}</span>`:`<div class="hd">${ic('alert')}<b>${esc(r.q)}</b><span class="src">${esc(r.why)}</span></div>`}<div class="opts">${opts}</div><span class="src">${r.type==='speaker'?'Your answer labels this voice in future recordings.':'Your answer teaches Plaud which phrases are tasks.'}</span></div>`}
+function context(t){
+ const playing=clipId===t.id;
+ return `<div class="ctx"><div class="src">${ic('quote')}<span><span style="color:var(--text)">${esc(t.rec)}</span> · ${esc(t.when)} · ${t.stamp}</span></div>
+ ${t.before?`<div class="line">${esc(t.before)}</div>`:''}
+ <blockquote>“${esc(t.quote)}”<div class="spk">${esc(t.speaker)}</div></blockquote>
+ ${t.after?`<div class="line">${esc(t.after)}</div>`:''}
+ <div style="display:flex;align-items:center;gap:10px;margin-top:10px"><button class="play" data-cmd="play" data-id="${t.id}" aria-label="Play clip">${ic(playing&&clipT?'pause':'play')}</button><div class="ptrack"><div class="pfill" id="pf-${t.id}" style="width:${playing?clipPos:0}%"></div></div><span class="dim" style="font-size:12px">0:20</span><span class="sp"></span><button class="btn ghost" data-cmd="toast" data-msg="Opens ${esc(t.rec)} at ${t.stamp}">Open recording</button></div>
+ ${t.also.length?`<div class="also">Also mentioned${t.also.map(a=>`<div>“${esc(a.text)}”<small>${esc(a.rec)} · ${esc(a.when)} · ${a.stamp}</small></div>`).join('')}</div>`:''}</div>`;
+}
+function plaudBlock(t){
+ if(t.st==='working') return `<div class="draft"><div class="hd"><span class="spin"></span>Plaud is working: ${esc(lc(t.ask))}</div></div>`;
+ if(t.st==='ready') return `<div class="draft"><div class="hd">${ic('spark')}Plaud drafted ${kindNoun(t)} · from ${esc(t.rec)}</div><textarea id="out-${t.id}" aria-label="Draft">${esc(t.out)}</textarea>
+  <div class="ft"><button class="btn primary" data-cmd="approve" data-id="${t.id}">${approveLabel(t)}</button><button class="btn ghost" data-cmd="discard" data-id="${t.id}">Discard</button><span class="note">Drafting uses 1 Credit. Tasks are always free.</span></div></div>`;
+ return '';
+}
+const pushDates=()=>['2026-12-08','2026-12-09','2026-12-11','2026-12-14'];
+function pushPanel(t){
+ if(S.push!==t.id) return '';
+ const pick=S.pick||pushDates()[0];
+ const msg=`Hi ${first(t.to)},\n\nThis one slipped on my side. I’ll get you ${t.obj||lc(t.title.replace(/^Send \w+ /,''))} by ${md(pick)}. Sorry for the wait.\n\nChristian`;
+ return `<div class="draft"><div class="hd">${ic('send')}Push and tell ${esc(first(t.to))}</div>
+ <div class="opts" style="margin-bottom:10px">${pushDates().map(d=>`<button class="opt ${d===pick?'on':''}" data-cmd="pick" data-v="${d}">${days(d)===1?'Tomorrow':md(d)}</button>`).join('')}</div>
+ <textarea id="push-${t.id}" aria-label="Message">${esc(msg)}</textarea>
+ <div class="ft"><button class="btn primary" data-cmd="send-push" data-id="${t.id}">Send and move date</button><button class="btn" data-cmd="move-only" data-id="${t.id}">Just move the date</button><button class="btn ghost" data-cmd="cancel-push">Cancel</button></div></div>`;
+}
+const mi=(t,cmd,icn,l,v='',cls='',k='')=>`<button class="mi ${cls}" role="menuitem" data-cmd="${cmd}" data-id="${t.id}"${v!==''?` data-v="${v}"`:''}>${icn?ic(icn):''}<span>${l}</span>${k?`<span class="kb">${k}</span>`:''}</button>`;
+function menu(t){
+ if(S.menu?.id!==t.id) return '';
+ const m=S.menu.sub;
+ if(m==='date') return `<div class="menu"><div class="h">Due date</div>${[['2026-12-07','Today'],['2026-12-08','Tomorrow'],['2026-12-11','Friday'],['2026-12-14','Next Monday'],['','No date']].map(([d,l])=>mi(t,'setdate','cal',l,d)).join('')}</div>`;
+ if(m==='who') return `<div class="menu"><div class="h">Assign to</div>${Object.keys(people).map(p=>`<button class="mi" data-cmd="setwho" data-id="${t.id}" data-v="${p}">${face(p)}<span>${esc(people[p])}</span>${t.owner===p?`<span style="margin-left:auto">${ic('check')}</span>`:''}</button>`).join('')}</div>`;
+ if(m==='proj') return `<div class="menu"><div class="h">Project</div>${Object.entries(projects).map(([k,p])=>`<button class="mi" data-cmd="setproj" data-id="${t.id}" data-v="${k}"><i style="width:8px;height:8px;border-radius:2px;background:${p.c}"></i><span>${esc(p.n)}</span>${pj(t)===k?`<span style="margin-left:auto">${ic('check')}</span>`:''}</button>`).join('')}</div>`;
+ const focus=S.mode==='focus';
+ return `<div class="menu" role="menu">${focus?mi(t,'skip','clock','Later','','','S'):mi(t,'ctx','quote','Show context')}${mi(t,'edit','pencil','Edit title')}${mi(t,'sub','cal','Change due date','date')}${mine(t)&&t.to?mi(t,'push','send',`Push and tell ${first(t.to)}`):''}${mi(t,'sub','user','Reassign','who')}${VARIANT==='D'?mi(t,'sub','folder','Move to project','proj'):''}<hr>${mi(t,'dismiss','ban','Not a task','','danger')}</div>`;
+}
+const moreBtn=t=>`<span class="menuwrap"><button class="icon" data-cmd="menu" data-id="${t.id}" aria-label="More">${ic('more')}</button>${menu(t)}</span>`;
+const delBtn=(t,cls='icon')=>t.st==='open'?`<button class="${cls}" data-cmd="delegate" data-id="${t.id}" title="${esc(t.ask)}" aria-label="${esc(delLabel(t))}">${ic(mine(t)?'spark':'send')}${cls==='icon'?'':' '+esc(delLabel(t))}</button>`:'';
+const titleEl=t=>S.editing===t.id?`<input class="edit" id="edit-${t.id}" value="${esc(t.title)}" aria-label="Title">`:esc(t.title);
+function coverage(){const c=counts();return `<div class="cov">${ic('quote')}<span>This week: <b>${c.recs} recordings</b></span><span class="dot"></span><span><b>${c.tasks}</b> tasks found</span>${c.review?`<span class="dot"></span><span class="over">${c.review} need a look</span>`:''}${c.closed?`<span class="dot"></span><span class="ok">${c.closed} closed by Plaud</span>`:''}</div>`}
+function upNext(action){const a=S.tasks.filter(t=>pj(t)==='acme'&&live(t)&&!isReview(t));return `<div class="upnext">${ic('cal')}<div class="t"><b>Acme sync · today 3:00 PM</b><span>You: ${a.filter(mine).map(t=>esc(lc(t.title))).join('; ')||'nothing open'}${a.filter(t=>!mine(t)).length?` · Dana: ${a.filter(t=>!mine(t)).map(t=>esc(lc(t.title))).join('; ')}`:''}</span></div>${action}</div>`}
+const connector=()=>`<div class="connector">${ic('plug')}<span>Also in Claude, ChatGPT and Gemini through the Plaud connector. Ask “what’s open with Acme?” and close tasks from there.</span></div>`;
+
+/* A2 · List */
+function visibleList(){return S.tasks.filter(t=>S.who==='all'||(S.who==='mine'&&(mine(t)||isReview(t)))||(S.who==='waiting'&&!mine(t)&&t.owner!=='?'))}
+function filters(withGroup=true){
+ const n=w=>S.tasks.filter(t=>live(t)&&(w==='all'||(w==='mine'&&(mine(t)||isReview(t)))||(w==='waiting'&&!mine(t)&&t.owner!=='?'))).length;
+ return `<div class="bar"><button class="chipbtn ${S.who==='mine'?'on':''}" data-cmd="who" data-v="mine">Mine ${n('mine')}</button><button class="chipbtn ${S.who==='waiting'?'on':''}" data-cmd="who" data-v="waiting">Waiting on others ${n('waiting')}</button><button class="chipbtn ${S.who==='all'?'on':''}" data-cmd="who" data-v="all">Everyone ${n('all')}</button>
+ ${withGroup?`<span class="sp"></span><span class="dim" style="font-size:12px">Group</span>${[['due','Due'],['proj','Project']].map(([k,l])=>`<button class="chipbtn ${S.group===k?'on':''}" data-cmd="group" data-v="${k}">${l}</button>`).join('')}`:''}</div>`;
+}
+function groupsOf(arr){
+ const g={};arr.forEach(t=>{let k,l;if(S.group==='proj'){k=Object.keys(projects).indexOf(pj(t));l=projects[pj(t)].n}else{const n=t.due?days(t.due):null;[k,l]=n===null?[4,'No date']:n<0?[0,'Slipped']:n<=1?[1,'Today and tomorrow']:n<7?[2,'This week']:[3,'Later']}(g[k]??={l,a:[]}).a.push(t)});
+ return Object.keys(g).sort().map(k=>[g[k].l,g[k].a]);
+}
+function listView(){
+ const vis=visibleList();
+ const rev=vis.filter(isReview);
+ const arr=by(vis.filter(t=>live(t)&&!isReview(t)),sortKey);
+ const closed=visibleList().filter(t=>t.st==='done');
+ return `${coverage()}${upNext(`<button class="btn sm" data-cmd="acme">See Acme tasks</button>`)}
+ ${filters()}
+ ${rev.length?`<div class="group"><div class="gh"><span class="over">Needs a look</span> <span class="n">${rev.length}</span></div>${rev.map(listRow).join('')}</div>`:''}
+ ${groupsOf(arr).map(([l,a])=>`<div class="group"><div class="gh">${esc(l)} <span class="n">${a.length}</span></div>${a.map(listRow).join('')}</div>`).join('')||'<p class="muted" style="padding:8px">Nothing open.</p>'}
+ ${closed.length?`<div class="group"><div class="gh">Done <span class="n">${closed.length}</span></div>${by(closed,t=>t.closedBy?0:1).map(listRow).join('')}</div>`:''}
+ ${connector()}`;
+}
+function listRow(t){
+ const d=due(t.due),open=S.open===t.id,done=t.st==='done';
+ return `<div class="row ${open?'open':''} ${done?'done':''}">
+  <button class="chk ${mine(t)?'':'theirs'} ${done?'done':''}" data-cmd="${done?'reopen':'complete'}" data-id="${t.id}" aria-label="Complete">${ic('check')}</button>
+  <span class="t" data-cmd="expand" data-id="${t.id}"><span class="tt">${isReview(t)?`<span class="dim">${esc(t.review.q)}</span> `:''}${titleEl(t)}</span>${chips(t)}</span>
+  ${done?'':`<span class="hov ${S.menu?.id===t.id?'keep':''}">${isReview(t)?'':delBtn(t)}${moreBtn(t)}</span>`}
+  <span class="props">${projTag(pj(t))}${face(t.owner)}<span class="due ${done?'dim':d.c}">${done?'':d.l}</span></span>
+ </div>
+ ${open?`<div class="expand">${banners(t)}${pushPanel(t)}${context(t)}${plaudBlock(t)}${t.st==='open'?`<div class="acts"><button class="btn primary" data-cmd="complete" data-id="${t.id}">${ic('check')}${mine(t)?'Complete':'It’s done'}</button>${delBtn(t,'btn plaud')}<span class="dim" style="font-size:12px;margin-left:6px">${esc(t.ask)}</span></div>`:''}</div>`:''}`;
+}
+
+/* B2 · Focus */
+function focusPool(){return S.tasks.filter(t=>S.who==='all'||mine(t)||isReview(t)).filter(t=>VARIANT!=='D'||!S.proj||pj(t)===S.proj)}
+function focusQueue(){
+ const p=focusPool();
+ const rev=p.filter(isReview);
+ const own=by(p.filter(t=>mine(t)&&t.st==='open'&&!S.skipped[t.id]),sortKey);
+ const oth=by(p.filter(t=>!mine(t)&&t.owner!=='?'&&t.st==='open'&&!S.skipped[t.id]),sortKey);
+ const sk=by(p.filter(t=>t.st==='open'&&S.skipped[t.id]),sortKey);
+ return [...rev,...own,...oth,...sk];
+}
+function focusView(){
+ const q=focusQueue();const pool=focusPool().filter(t=>!t.closedBy||true);
+ const total=pool.filter(t=>t.st!=='dismissed'||t.handled).length;
+ const done=total-q.length;
+ const tray=pool.filter(t=>['working','ready','sending'].includes(t.st));
+ const closedByPlaud=pool.filter(t=>t.closedBy);
+ const t=q[0];
+ let card;
+ if(t&&isReview(t)){
+  card=`<div class="fcard"><div class="meta"><span class="flag amber">${ic('alert')}Needs a look</span>${projTag(pj(t))}</div><h2>${esc(t.review.q)}</h2>${context(t)}<div class="dim" style="font-size:13px">If it’s a task: “${esc(t.title)}”</div>${reviewBanner(t,true)}</div>`;
+ } else if(t){
+  const d=due(t.due);
+  card=`<div class="fcard"><div class="meta">${projTag(pj(t))}<span class="${d.c}">${t.due?d.l+(days(t.due)>=0&&days(t.due)<7?' · '+fmt(t.due,{month:'short',day:'numeric'}):''):'No date'}</span>${!mine(t)?`<span style="display:inline-flex;gap:6px;align-items:center">${face(t.owner)}${esc(first(t.owner))}’s task</span>`:''}${moreBtn(t)}</div>
+  <h2>${S.editing===t.id?`<input class="edit" id="edit-${t.id}" value="${esc(t.title)}" style="font-size:22px">`:esc(t.title)}</h2>
+  ${banners(t)}${pushPanel(t)}
+  ${context(t)}
+  ${S.push===t.id?'':`<div class="acts2"><button class="btn primary lg" data-cmd="complete" data-id="${t.id}">${ic('check')}${mine(t)?'Done':'It’s done'}<span class="kb">E</span></button><button class="btn plaud lg" data-cmd="delegate" data-id="${t.id}">${ic(mine(t)?'spark':'send')}${esc(delLabel(t))}<span class="kb">D</span></button></div>
+  <div class="hint">Plaud will ${esc(lc(t.ask))}</div>`}</div>`;
+ } else card=`<div class="fdone"><h2>${tray.length?'Your part is done':'All clear'}</h2><p class="muted">${tray.length?`Plaud has ${tray.length} draft${tray.length>1?'s':''} for you below.`:'Everything is done, with Plaud, or waiting on someone else.'}</p></div>`;
+ return `${coverage()}
+ ${VARIANT==='B'?`<div class="bar"><button class="chipbtn ${S.who!=='all'?'on':''}" data-cmd="who" data-v="mine">Mine</button><button class="chipbtn ${S.who==='all'?'on':''}" data-cmd="who" data-v="all">Include others’ tasks</button></div>`:''}
+ <div class="fprog"><span>${done} of ${total}</span><div class="ftrack"><div class="ffill" style="width:${total?Math.round(done/total*100):0}%"></div></div><span>${q.length} left</span></div>
+ ${card}
+ ${tray.length?`<div class="tray"><div class="gh">With Plaud <span class="n">${tray.length}</span></div>${tray.map(x=>`<div class="trow"><span class="t">${esc(x.title)}</span>${chips(x)}</div>${S.open===x.id&&x.st==='ready'?`<div style="margin:-2px 0 10px">${plaudBlock(x)}</div>`:''}`).join('')}</div>`:''}
+ ${closedByPlaud.length?`<div class="tray"><div class="gh">Closed by Plaud since yesterday <span class="n">${closedByPlaud.length}</span></div>${closedByPlaud.map(x=>`<div class="trow"><span class="t">${esc(x.title)}<span class="dim" style="display:block;font-size:12px;margin-top:2px">${x.closedBy.how==='said'?`${esc(x.closedBy.who)}: “${esc(x.closedBy.quote)}” · ${esc(x.closedBy.rec)}`:esc(x.closedBy.text)}</span></span><button class="btn sm ghost" data-cmd="reopen" data-id="${x.id}">Reopen</button></div>`).join('')}</div>`:''}`;
+}
+
+/* D2 · Projects */
+const recsIn=k=>Object.keys(recMeta).filter(r=>recFolder(r)===k);
+const unfiled=()=>Object.keys(recMeta).filter(r=>!recFolder(r));
+function projectsView(){if(S.mode==='focus')return focusView();if(!S.proj)return rootView();if(S.proj==='unfiled')return unfiledView();return folderView(S.proj)}
+function rootView(){
+ const rev=S.tasks.filter(isReview);
+ const mineOpen=by(S.tasks.filter(t=>mine(t)&&live(t)),sortKey);
+ const waiting=by(S.tasks.filter(t=>!mine(t)&&t.owner!=='?'&&live(t)),sortKey);
+ const u=unfiled();
+ return `<div class="page"><h1>Projects</h1><div class="lede">Your Library folders. Tasks from each recording show up in the folder the recording is in.</div>
+ ${coverage()}
+ ${upNext(`<button class="btn sm" data-cmd="proj" data-v="acme">Open Acme deal</button>`)}
+ ${rev.length?`<h3><span class="over">Needs a look</span> <span class="n">${rev.length}</span></h3>${rev.map(t=>pageBlock(t,true)).join('')}`:''}
+ <h3>Your open tasks <span class="n">${mineOpen.length}</span></h3>${mineOpen.map(t=>pageBlock(t,true)).join('')||'<p class="muted">Nothing open.</p>'}
+ <h3>Waiting on others <span class="n">${waiting.length}</span></h3>${waiting.map(t=>pageBlock(t,true)).join('')}
+ <h3>Folders</h3><div class="fgrid">${Object.entries(projects).map(([k,p])=>{const ts=S.tasks.filter(t=>pj(t)===k&&live(t)&&!isReview(t));const n=recsIn(k).length;return `<button class="fcardp" data-cmd="proj" data-v="${k}"><b><i style="background:${p.c}"></i>${esc(p.n)}</b><span class="muted" style="font-size:13px">${n} recording${n>1?'s':''} · ${ts.filter(mine).length} yours${ts.filter(t=>!mine(t)).length?` · ${ts.filter(t=>!mine(t)).length} with others`:''}</span><div class="faces">${face('me')}${pmeta[k].people.map(face).join('')}</div></button>`}).join('')}
+ ${u.length?`<button class="fcardp" data-cmd="proj" data-v="unfiled"><b>Unfiled</b><span class="muted" style="font-size:13px">${u.length} recordings · tasks already placed by Plaud</span></button>`:''}</div>
+ ${connector()}</div>`;
+}
+function folderView(k){
+ const P=projects[k],M=pmeta[k];
+ const ts=S.tasks.filter(t=>pj(t)===k&&t.st!=='dismissed');
+ const secs=M.subs?M.subs.map(([sk,sl])=>[sl,ts.filter(t=>(t.sub||M.subs[0][0])===sk)]):[['Tasks',ts]];
+ const order=a=>by(a,t=>(isReview(t)?-100:0)+(t.st==='done'?1000:0)+sortKey(t));
+ const rs=recsIn(k);
+ const src=new Set([...rs,...ts.filter(t=>t.rec).map(t=>t.rec)]).size;
+ return `<div class="page">
+  <div class="proj"><i style="background:${P.c}"></i>Folder</div>
+  <h1>${esc(P.n)}</h1>
+  <div class="pmeta"><span class="faces">${face('me')}${M.people.map(face).join('')}</span><span>You, ${M.people.map(p=>first(p)).join(', ')}</span><span>·</span><span>${esc(M.next)}</span><span class="sp"></span>${ts.filter(t=>live(t)&&(mine(t)||isReview(t))).length?`<button class="btn sm plaud" data-cmd="focus-proj">Follow up on ${esc(P.n)}</button>`:''}</div>
+  <div class="status"><div class="sh">${ic('spark')}Where things stand<span class="dim">· written by Plaud from ${src} recording${src>1?'s':''}</span></div><p>${M.status()}</p></div>
+  ${secs.map(([l,a],ix)=>`<h3>${esc(l)} <span class="n">${a.filter(live).length} open</span></h3>${order(a).map(t=>pageBlock(t,false)).join('')}${ix===0?`<div class="add"><span class="plus">+</span><input id="add" aria-label="Add a task" placeholder="Add a task… try “@Ana send the run of show by Thu”"></div>`:''}`).join('')}
+  <h3>Recordings <span class="n">${rs.length}</span></h3>
+  ${rs.map(r=>{const n=S.tasks.filter(t=>t.rec===r&&live(t)).length;const m=recMeta[r];return `<div class="convo">${ic('quote')}<span class="t" data-cmd="toast" data-msg="Opens ${esc(r)}: notes, transcript and audio">${esc(r)}<span class="sum">${esc(m.sum)}</span></span><span class="dim">${esc(m.when.split(' · ')[0])} · ${m.dur}</span><span class="muted" style="width:60px;text-align:right">${n?`${n} task${n>1?'s':''}`:''}</span></div>`}).join('')}
+ </div>`;
+}
+function unfiledView(){
+ const u=unfiled();
+ return `<div class="page"><h1>Unfiled</h1><div class="lede">Recordings that aren’t in a folder. Plaud has already placed their tasks where they fit, so filing is optional.</div><div style="height:14px"></div>
+ ${u.map(r=>{const m=recMeta[r];const ts=S.tasks.filter(t=>t.rec===r&&live(t));return `<div class="urec"><div class="hd">${ic('quote')}<span class="t">${esc(r)}<span style="display:block;font-size:12px;color:var(--dim)">${esc(m.when)} · ${m.dur} · ${esc(m.sum)}</span></span>${m.suggest?`<button class="btn plaud" data-cmd="file" data-v="${esc(r)}" data-f="${m.suggest}">${ic('folder')}Move to ${esc(projects[m.suggest].n)}</button>`:'<span class="dim" style="font-size:12px">Covers several projects</span>'}</div>
+  ${ts.map(t=>`<div class="tl">${!mine(t)&&t.owner!=='?'?`@${esc(first(t.owner))} `:''}<b>${esc(t.title)}</b><span>→</span>${projTag(pj(t))}</div>`).join('')}</div>`}).join('')||'<p class="muted">Every recording is in a folder.</p>'}</div>`;
+}
+function pageBlock(t,root){
+ const d=due(t.due),done=t.st==='done';
+ const nested=(S.cite===t.id||S.open===t.id||S.push===t.id||['working','ready','sending'].includes(t.st));
+ return `<div class="block ${done?'done':''}">
+  <button class="chk ${mine(t)?'':'theirs'} ${done?'done':''}" data-cmd="${done?'reopen':'complete'}" data-id="${t.id}" aria-label="Complete">${ic('check')}</button>
+  <div class="body">${isReview(t)?`<span class="dim">${esc(t.review.q)} </span>`:''}${!mine(t)&&t.owner!=='?'?`<span class="mention">@${esc(first(t.owner))}</span> `:''}${S.editing===t.id?`<input class="edit" id="edit-${t.id}" value="${esc(t.title)}" aria-label="Title" style="width:70%">`:`<span class="ttl" data-cmd="${isReview(t)||(root&&(needsDrift(t)||needsQuiet(t)))?'expand':'edit'}" data-id="${t.id}">${esc(t.title)}</span>`}${t.due&&!done?`<span class="dueinl ${d.c}">${d.c==='over'?d.l:'· '+d.l}</span>`:''}${root?` <button style="margin-left:6px" data-cmd="proj" data-v="${pj(t)}">${projTag(pj(t))}</button>`:''}${t.quote?`<button class="cite ${S.cite===t.id?'on':''}" data-cmd="cite" data-id="${t.id}">${ic('quote')}${esc(t.rec)} ${t.stamp}</button>`:'<span class="cite" style="cursor:default">Added by you</span>'}${!root&&placed(t)&&live(t)?`<button class="cite placed" data-cmd="sub" data-id="${t.id}" data-v="proj" title="This recording isn’t in a folder. Plaud placed the task here.">${ic('spark')}Placed by Plaud</button>`:''}${chips(t)}</div>
+  ${done?'':`<span class="hov ${S.menu?.id===t.id?'keep':''}">${isReview(t)?'':delBtn(t)}${moreBtn(t)}</span>`}
+ </div>
+ ${((!root&&(isReview(t)||needsDrift(t)||needsQuiet(t)))||(t.closedBy&&S.open===t.id)||nested)?`<div class="nest">${(S.open===t.id||(!root&&(isReview(t)||needsDrift(t)||needsQuiet(t))))?banners(t):''}${pushPanel(t)}${S.cite===t.id?context(t):''}${t.st==='working'?`<div class="plaudline"><span class="spin"></span>Plaud is working on ${kindNoun(t)}…</div>`:''}${t.st==='sending'?`<div class="plaudline"><span class="spin"></span>Sent. Watching your sent mail to close this.</div>`:''}${t.st==='ready'?(S.open===t.id?plaudBlock(t):`<div class="plaudline">${ic('spark')}Plaud drafted ${kindNoun(t)}. <button data-cmd="expand" data-id="${t.id}">Review</button></div>`):''}</div>`:''}`;
+}
+function addTask(v){
+ v=v.trim();if(!v||!S.proj||S.proj==='unfiled')return;
+ let owner='me',dueD='';
+ v=v.replace(/@(\w+)/,(m,n)=>{const p=Object.keys(people).find(k=>people[k].toLowerCase().startsWith(n.toLowerCase()));if(p){owner=p;return ''}return m});
+ const dmap={today:'2026-12-07',tonight:'2026-12-07',tomorrow:'2026-12-08',wed:'2026-12-09',wednesday:'2026-12-09',thu:'2026-12-10',thursday:'2026-12-10',fri:'2026-12-11',friday:'2026-12-11',mon:'2026-12-14',monday:'2026-12-14'};
+ v=v.replace(/\s+(by|on)?\s*(today|tonight|tomorrow|wednesday|wed|thursday|thu|friday|fri|monday|mon)\b/i,(m,a,dd)=>{dueD=dmap[dd.toLowerCase()];return ''});
+ v=v.trim();v=v.charAt(0).toUpperCase()+v.slice(1);snap();
+ const M=pmeta[S.proj];
+ S.tasks.push(T({id:'u'+Date.now(),title:v,proj:S.proj,projSet:S.proj,sub:M.subs?M.subs[0][0]:undefined,due:dueD,owner,to:M.people[0],rec:'',when:'',stamp:'',speaker:'',quote:'',
+  ask:owner==='me'?`Start a draft for “${v}” from this project’s recordings`:`Draft a nudge to ${first(owner)} about “${v}”`,kind:owner==='me'?'doc':'message',out:owner==='me'?`${v}\n\n1. …\n2. …`:`Hi ${first(owner)}, checking in on: ${lc(v)}.`}));
+ toast(`Added${owner!=='me'?' for '+first(owner):''}${dueD?' · due '+due(dueD).l:''}`,true);
+}
+
+/* chrome */
+function navHTML(){
+ const mineN=S.tasks.filter(t=>mine(t)&&live(t)).length+S.tasks.filter(isReview).length;
+ const btn=(cmd,v,icn,l,on,n='',extra='')=>`<button class="${on?'on':''}" data-cmd="${cmd}" ${v?`data-v="${v}"`:''} ${cmd==='toast'?`data-msg="${l} is outside this prototype"`:''}>${ic(icn)}${l}${extra}${n!==''?`<span class="n">${n}</span>`:''}</button>`;
+ if(VARIANT!=='D') return btn('toast','','home','Home',false)+btn('noop','','tasks','Tasks',true,mineN,' <span class="newtag">NEW</span>')+btn('toast','','folder','Library',false)+btn('toast','','spark','Ask Plaud',false);
+ return btn('toast','','home','Home',false)+`<button class="${!S.proj&&S.mode!=='focus'?'on':''}" data-cmd="proj" data-v="root">${ic('folder')}Projects<span class="n">${mineN}</span></button>`
+  +Object.entries(projects).map(([k,p])=>`<button class="sub ${S.proj===k&&S.mode!=='focus'?'on':''}" data-cmd="proj" data-v="${k}"><i style="background:${p.c}"></i>${esc(p.n)}<span class="n">${S.tasks.filter(t=>pj(t)===k&&live(t)&&(mine(t)||isReview(t))).length||''}</span></button>`).join('')
+  +(unfiled().length?`<button class="sub ${S.proj==='unfiled'?'on':''}" data-cmd="proj" data-v="unfiled"><i style="background:var(--line2)"></i>Unfiled<span class="n">${unfiled().length}</span></button>`:'')
+  +btn('toast','','spark','Ask Plaud',false);
+}
+function topHTML(){
+ if(VARIANT==='A') return `<h1>Tasks</h1>`;
+ if(VARIANT==='B') return `<h1>Follow up</h1><span class="dim" style="font-size:13px">One task at a time</span>`;
+ if(S.mode==='focus') return `<button class="btn sm ghost" data-cmd="exit-focus">${ic('back')}${S.proj&&S.proj!=='unfiled'?esc(projects[S.proj].n):'Projects'}</button><h1>Follow up${S.proj&&S.proj!=='unfiled'?' · '+esc(projects[S.proj].n):''}</h1>`;
+ const t=!S.proj?'Projects':`<span class="muted">Projects /</span> ${S.proj==='unfiled'?'Unfiled':esc(projects[S.proj].n)}`;
+ const n=S.tasks.filter(x=>(mine(x)&&x.st==='open')||isReview(x)).length;
+ return `<h1>${t}</h1><span class="sp"></span>${n?`<button class="btn sm primary" data-cmd="start-focus">Start follow-up · ${n}</button>`:''}`;
+}
+function render(){
+ document.getElementById('nav').innerHTML=navHTML();
+ document.getElementById('topbar').innerHTML=topHTML();
+ document.getElementById('app').innerHTML=VARIANT==='A'?listView():VARIANT==='B'?focusView():projectsView();
+ if(S.editing){const e=document.getElementById('edit-'+S.editing);if(e){e.focus();e.select()}}
+ save();
+}
+function toast(msg,u,tag){const t=document.getElementById('toast');t.innerHTML=`${tag?`<span class="tg">${tag}</span>`:''}<span>${esc(msg)}</span>${u?'<button data-cmd="undo">Undo</button>':''}`;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),4200)}
+function stopClip(){clearInterval(clipT);clipT=null;clipPos=0;clipId=null}
+function saveEdit(){const id=S.editing;if(!id)return;const e=document.getElementById('edit-'+id);const t=S.tasks.find(x=>x.id===id);if(e&&e.value.trim())t.title=e.value.trim();S.editing=null}
+function delegate(t){snap();t.st='working';S.menu=null;S.push=null;render();toast(mine(t)?'Delegated to Plaud. You’ll review before anything is sent.':`Plaud is drafting a nudge to ${first(t.owner)}.`,true);
+ setTimeout(()=>{const x=S.tasks.find(y=>y.id===t.id);if(x&&x.st==='working'){x.st='ready';render();toast(`Draft ready: ${x.title}`)}},1600)}
+function clear(t){if(S.open===t.id)S.open=null;S.menu=null;S.push=null;stopClip()}
+document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-cmd]');
+ if(!b){if(S.menu){S.menu=null;render()}return}
+ if(S.editing&&!b.closest('.edit'))saveEdit();
+ const cmd=b.dataset.cmd,t=S.tasks.find(x=>x.id===b.dataset.id);
+ switch(cmd){
+  case 'noop':break;
+  case 'reset':S=fresh();stopClip();render();toast('Reset');break;
+  case 'who':S.who=b.dataset.v;render();break;
+  case 'group':S.group=b.dataset.v;render();break;
+  case 'acme':S.group='proj';S.who='all';render();document.querySelectorAll('.gh').forEach(g=>{if(g.textContent.startsWith('Acme'))g.scrollIntoView({behavior:'smooth',block:'start'})});break;
+  case 'expand':stopClip();S.open=S.open===t.id?null:t.id;S.menu=null;if(S.open&&t.st==='ready'&&S.mode==='focus'){}render();break;
+  case 'ctx':S.menu=null;if(VARIANT==='D'&&S.mode!=='focus')S.cite=t.id;else S.open=t.id;render();break;
+  case 'cite':stopClip();S.cite=S.cite===t.id?null:t.id;render();break;
+  case 'menu':S.menu=S.menu?.id===t.id?null:{id:t.id};render();break;
+  case 'sub':S.menu=S.menu?.id===t.id&&S.menu.sub===b.dataset.v?null:{id:t.id,sub:b.dataset.v};render();break;
+  case 'complete':snap();t.st='done';t.handled=true;clear(t);render();toast(mine(t)?'Done':`Marked ${first(t.owner)}’s task done`,true);break;
+  case 'reopen':snap();t.st='open';delete t.closedBy;render();toast('Reopened. Plaud will be more careful closing tasks like this.',true);break;
+  case 'delegate':delegate(t);break;
+  case 'approve':{snap();const o=document.getElementById('out-'+t.id);if(o)t.out=o.value;S.open=null;
+   if(!mine(t)){t.st='waiting';t.waitedOn='today';render();toast(`Nudge sent. Waiting on ${first(t.owner)}.`,true);break}
+   if(t.kind==='doc'){t.st='done';t.handled=true;render();toast(`Saved and done: ${t.title}`,true);break}
+   t.st='sending';render();toast('Sent. Plaud will close this when it shows up in your sent mail.',false);
+   setTimeout(()=>{const x=S.tasks.find(y=>y.id===t.id);if(x&&x.st==='sending'){x.st='done';x.handled=true;x.closedBy={how:'mail',text:'Seen in sent mail just now'};render();toast(`Closed by Plaud: ${x.title}`,true,'v1.1')}},2200);break}
+  case 'discard':snap();t.st='open';S.open=null;render();toast('Draft discarded. The task is yours again.',true);break;
+  case 'edit':S.menu=null;S.editing=t.id;render();break;
+  case 'setdate':snap();t.due=b.dataset.v;S.menu=null;render();toast(t.due?`Due ${due(t.due).l}`:'Date cleared',true);break;
+  case 'setwho':snap();t.owner=b.dataset.v;if(t.st==='review')t.st='open';S.menu=null;render();toast(`Assigned to ${people[t.owner]}`,true);break;
+  case 'setproj':snap();t.projSet=b.dataset.v;S.menu=null;render();toast(`In ${projects[t.projSet].n}. Plaud will place similar tasks there.`,true);break;
+  case 'file':snap();S.rf[b.dataset.v]=b.dataset.f;render();toast(`Moved to ${projects[b.dataset.f].n}. Its tasks came with it.`,true);break;
+  case 'dismiss':snap();t.st='dismissed';t.handled=true;clear(t);render();toast('Removed. Plaud will learn from this.',true);break;
+  case 'skip':S.skipped[t.id]=true;S.menu=null;stopClip();render();break;
+  case 'push':S.push=t.id;S.pick=null;S.menu=null;if(VARIANT==='A')S.open=t.id;render();break;
+  case 'cancel-push':S.push=null;render();break;
+  case 'pick':S.pick=b.dataset.v;render();break;
+  case 'send-push':case 'move-only':{snap();t.due=S.pick||pushDates()[0];if(cmd==='send-push')t.pushed=t.to;S.push=null;S.pick=null;S.skipped[t.id]=true;render();toast(cmd==='send-push'?`Moved to ${md(t.due)} and told ${first(t.to)}`:`Moved to ${md(t.due)}`,true);break}
+  case 'apply-drift':snap();t.due=t.drift.due;t.driftDone=true;S.skipped[t.id]=false;render();toast(`Due date moved to ${md(t.due)} to match the standup`,true,'v1.1');break;
+  case 'keep-drift':snap();t.driftDone=true;render();toast('Kept the original date',true);break;
+  case 'keep-quiet':snap();t.quietDone=true;S.skipped[t.id]=true;render();toast('Kept. Plaud will check again if it goes quiet for two more weeks.',true);break;
+  case 'answer':{snap();const v=b.dataset.v;t.handled=true;if(v==='no'){t.st='dismissed';toast('Dismissed. Plaud will be more careful with phrases like this.',true)}else{t.owner=v;t.st='open';toast(t.review.type==='speaker'?`Labeled as ${people[v]}. Plaud will recognize this voice next time.`:v==='me'?'Added to your tasks':`Added to ${first(v)}’s tasks`,true)}render();break}
+  case 'proj':saveEdit();stopClip();S.mode='browse';S.proj=b.dataset.v==='root'?null:b.dataset.v;S.open=null;S.cite=null;S.menu=null;render();window.scrollTo(0,0);break;
+  case 'start-focus':S.mode='focus';S.proj=null;S.skipped={};render();window.scrollTo(0,0);break;
+  case 'focus-proj':S.mode='focus';S.skipped={};render();window.scrollTo(0,0);break;
+  case 'exit-focus':S.mode='browse';stopClip();render();break;
+  case 'toast':toast(b.dataset.msg);break;
+  case 'undo':if(undo){S=JSON.parse(undo);undo=null;stopClip();render();toast('Undone')}break;
+  case 'play':{if(clipT&&clipId===t.id){stopClip();render();break}stopClip();clipId=t.id;clipT=setInterval(()=>{clipPos=Math.min(100,clipPos+2.5);const f=document.getElementById('pf-'+t.id);if(f)f.style.width=clipPos+'%';if(clipPos>=100){stopClip();render()}},100);render();toast('Playing 20 seconds around the quote (no audio in this prototype)');break}
+ }
+});
+document.addEventListener('keydown',e=>{
+ if(e.target.id==='add'&&e.key==='Enter'){addTask(e.target.value);render();document.getElementById('add')?.focus();return}
+ if(e.target.classList?.contains('edit')){if(e.key==='Enter'){saveEdit();render()}if(e.key==='Escape'){S.editing=null;render()}return}
+ if(['TEXTAREA','INPUT'].includes(e.target.tagName))return;
+ if(e.key==='Escape'){S.menu=null;S.open=null;S.cite=null;S.push=null;render();return}
+ if(S.mode!=='focus')return;
+ const card=document.querySelector('.fcard');if(!card)return;
+ if(e.key==='e')card.querySelector('[data-cmd="complete"]')?.click();
+ if(e.key==='d')card.querySelector('[data-cmd="delegate"]')?.click();
+ if(e.key==='s'){const t=focusQueue()[0];if(t&&!isReview(t)){S.skipped[t.id]=true;render()}}
+});
+render();
+</script>
+</body>
+</html>
